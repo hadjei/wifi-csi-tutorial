@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wi-Fi CSI Sensing & Contactless Vital Signs — Interactive Mathematical Tutorial</title>
-  <meta name="description" content="An interactive, mathematically complete guide to Wi-Fi Channel State Information (CSI): OFDM physics, Fresnel zones, phase sanitization, dual-feature MRC, YIN + Kalman tracking, and dual-ESP32 implementation." />
+  <title>Wi-Fi CSI Sensing &amp; Contactless Vital Signs — Interactive Mathematical Tutorial</title>
+  <meta name="description" content="An interactive, easy-to-follow guide to Wi-Fi Channel State Information (CSI): intuition, complete LaTeX math, 6 browser DSP labs, dual-ESP32 firmware architecture, and links to foundational research papers." />
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -31,7 +31,8 @@
         <a href="#ch2-fresnel">Fresnel Physics</a>
         <a href="#ch3-sanitize">Sanitization</a>
         <a href="#ch5-estimation">YIN &amp; FFT</a>
-        <a href="#ch7-esp32">ESP32 Architecture</a>
+        <a href="#ch7-esp32">ESP32</a>
+        <a href="#ch8-validation">Papers &amp; Links</a>
       </nav>
       <div class="nav-actions">
         <a class="pill-btn" href="https://github.com/hadjei/WIFI_CSI" target="_blank" rel="noopener">
@@ -58,28 +59,29 @@
         <div class="hero-kicker">Interactive RF Sensing Field Guide</div>
         <h1 class="hero-title">The Mathematics &amp; Engineering of Wi-Fi CSI Vital Signs Sensing</h1>
         <p class="hero-subtitle">
-          How sub-centimeter thoracic breathing and millimeter cardiac motion perturb 802.11 OFDM subcarriers—from Maxwell multipath superpositions and Fresnel blind spots to real-time C DSP on dual ESP32 microcontrollers.
+          A step-by-step visual guide from plain-English RF physics to working C and Python code: see how tiny chest movements bend 802.11 OFDM subcarriers, why blind spots happen, and how we isolate calm breathing and heartbeat waveforms on two ESP32 boards.
         </p>
         <div class="hero-cta-row">
-          <a href="#ch1-ofdm" class="btn-primary">Start Reading &amp; Experimenting</a>
-          <a href="#ch7-esp32" class="btn-secondary">Jump to ESP32 Firmware &amp; Protocol</a>
+          <a href="#ch1-ofdm" class="btn-primary">Start Step-by-Step Guide</a>
+          <a href="#ch7-esp32" class="btn-secondary">ESP32 Architecture</a>
+          <a href="#ch8-validation" class="btn-secondary">Papers &amp; Docs</a>
         </div>
         <div class="hero-stats">
           <div class="stat-item">
             <span class="stat-val">56 / 28 HT-LTF</span>
-            <span class="stat-lbl">Complex Subcarriers (HT20)</span>
+            <span class="stat-lbl">Subcarriers (HT20)</span>
           </div>
           <div class="stat-item">
             <span class="stat-val">$\lambda \approx 12.18\text{ cm}$</span>
-            <span class="stat-lbl">2.462 GHz Ch 11 Carrier</span>
+            <span class="stat-lbl">2.462 GHz Ch 11</span>
           </div>
           <div class="stat-item">
-            <span class="stat-val">6 Interactive Labs</span>
-            <span class="stat-lbl">Live Browser DSP Simulators</span>
+            <span class="stat-val">6 Live Labs</span>
+            <span class="stat-lbl">Interactive Simulators</span>
           </div>
           <div class="stat-item">
-            <span class="stat-val">80 Hz &rarr; 20 Hz</span>
-            <span class="stat-lbl">Dual-Core ESP32 Pipeline</span>
+            <span class="stat-val">7 Citations</span>
+            <span class="stat-lbl">Linked DOI Papers &amp; Docs</span>
           </div>
         </div>
       </div>
@@ -96,6 +98,45 @@
     </div>
   </section>
 
+  <!-- Clickable 6-Step Pipeline Roadmap -->
+  <section class="roadmap-bar" aria-label="End-to-End Signal Processing Pipeline">
+    <div class="roadmap-inner">
+      <div class="roadmap-label">How It Fits Together — 6-Stage Pipeline Overview (Click Any Stage)</div>
+      <div class="roadmap-grid">
+        <a href="#ch1-ofdm" class="roadmap-step">
+          <span class="roadmap-num">Stage 1 • Phy</span>
+          <span class="roadmap-title">Extract OFDM CSI</span>
+          <span class="roadmap-sub">Complex $H(f_k,t)$ across 28 HT-LTF tones</span>
+        </a>
+        <a href="#ch2-fresnel" class="roadmap-step">
+          <span class="roadmap-num">Stage 2 • Wave</span>
+          <span class="roadmap-title">Fresnel Phasors</span>
+          <span class="roadmap-sub">Static $H_s$ + chest phase $\Delta\phi(t)$</span>
+        </a>
+        <a href="#ch3-sanitize" class="roadmap-step">
+          <span class="roadmap-num">Stage 3 • Calib</span>
+          <span class="roadmap-title">Sanitize RF Noise</span>
+          <span class="roadmap-sub">Cancel AGC jumps, CFO &amp; linear SFO</span>
+        </a>
+        <a href="#ch4-conditioning" class="roadmap-step">
+          <span class="roadmap-num">Stage 4 • Select</span>
+          <span class="roadmap-title">Dual-Feature MRC</span>
+          <span class="roadmap-sub">Filter bands &amp; align top-10 subcarriers</span>
+        </a>
+        <a href="#ch5-estimation" class="roadmap-step">
+          <span class="roadmap-num">Stage 5 • Rate</span>
+          <span class="roadmap-title">Goertzel + YIN</span>
+          <span class="roadmap-sub">Smooth fusion &amp; 5-med Kalman tracking</span>
+        </a>
+        <a href="#ch7-esp32" class="roadmap-step">
+          <span class="roadmap-num">Stage 6 • Hardware</span>
+          <span class="roadmap-title">Dual ESP32 + VPR</span>
+          <span class="roadmap-sub">Core 1 DSP, CRC-16 v2 &amp; presence gate</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <div class="page-shell">
     <aside class="toc-sidebar" aria-label="Table of Contents">
       <div class="toc-title">Chapters</div>
@@ -107,11 +148,11 @@
         <li><a href="#ch5-estimation">5. Goertzel, Unbiased YIN &amp; Fusion</a></li>
         <li><a href="#ch6-tracking">6. Median, Kalman &amp; Presence Gating</a></li>
         <li><a href="#ch7-esp32">7. Dual-ESP32 System &amp; Protocol v2</a></li>
-        <li><a href="#ch8-validation">8. Validation, Limits &amp; References</a></li>
+        <li><a href="#ch8-validation">8. Validation, Papers &amp; Links</a></li>
       </ul>
       <div class="toc-footer-card">
         <strong>Research Prototype Notice</strong><br/>
-        All algorithms match our open-source hardware repo
+        Algorithms match our open-source hardware repo
         <a href="https://github.com/hadjei/WIFI_CSI" target="_blank" rel="noopener">hadjei/WIFI_CSI</a>.
         Not a certified medical device.
       </div>
@@ -126,25 +167,33 @@
         <span class="chapter-num">Chapter 01</span>
         <h2>What Is Wi-Fi CSI? (OFDM Channel Frequency Response)</h2>
 
+        <div class="tldr-box">
+          <span class="tldr-label">In Plain English</span>
+          Normal Wi-Fi <strong>RSSI</strong> squashes the entire radio channel into one blurry volume number. <strong>CSI</strong> splits a 20 MHz Wi-Fi packet into dozens of narrow radio sub-channels, preserving both amplitude and wave phase so tiny millimeter reflections stand out clearly
+          <a class="cite-link" href="https://doi.org/10.1145/3310194" target="_blank" rel="noopener">Ma et al. 2019</a>.
+        </div>
+
         <p>
-          Conventional Wi-Fi telemetry exposes <strong>RSSI</strong> (Received Signal Strength Indicator), a single scalar dBm number averaged across the entire 20 MHz RF channel. When one subcarrier fades due to destructive multipath while another peaks, RSSI blurs them together and loses phase geometry completely.
-        </p>
-        <p>
-          <strong>Channel State Information (CSI)</strong> instead taps the physical-layer channel equalizer inside the Wi-Fi baseband. Modern 802.11n (HT20) frames transmit known training symbols—specifically the <strong>Legacy Long Training Field (L-LTF)</strong> and the wider <strong>High-Throughput Long Training Field (HT-LTF)</strong>—across orthogonal OFDM subcarriers spaced at $\Delta f = 312.5\text{ kHz}$. Dividing the received training vector $Y(f_k, t)$ by the known transmitted sequence $X(f_k)$ yields a complex channel matrix across every subcarrier $k$:
+          Modern 802.11n (HT20) frames transmit known training sequences—the <strong>Legacy Long Training Field (L-LTF)</strong> and the higher-gain <strong>High-Throughput Long Training Field (HT-LTF)</strong>—across orthogonal OFDM subcarriers spaced at $\Delta f = 312.5\text{ kHz}$. Dividing each received subcarrier symbol $Y(f_k, t)$ by its known transmitted symbol $X(f_k)$ yields a complex transfer value $H(f_k, t)$ for every frequency bin $k$:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
-            <span class="eq-card-tag">Eq (1.1) — Narrowband Subcarrier Channel Relation</span>
+            <span class="eq-card-tag">Eq (1.1) — Subcarrier Channel Estimate</span>
             <span>802.11n OFDM Baseband</span>
           </div>
           $$Y(f_k, t) = H(f_k, t)\,X(f_k) + N(f_k, t) \implies \hat{H}(f_k, t) = \frac{Y(f_k, t)}{X(f_k)} = |H_k(t)|\,e^{j\angle H_k(t)}$$
-          <p class="eq-note">Each subcarrier $k$ acts as an independent narrowband coherent sensor sampling the room's multipath transfer function at frequency $f_k = f_0 + k\,\Delta f$.</p>
+          <div class="symbol-row">
+            <span class="symbol-chip">$f_k = f_0 + k\,\Delta f$: subcarrier frequency</span>
+            <span class="symbol-chip">$|H_k|$: wave amplitude</span>
+            <span class="symbol-chip">$\angle H_k$: wave phase (rad)</span>
+            <span class="symbol-chip">$N$: thermal noise</span>
+          </div>
         </div>
 
-        <h3>Time-Domain Impulse Response vs. Frequency-Domain CSI</h3>
+        <h3>Multipath Superposition Across Subcarriers</h3>
         <p>
-          In physical space, the radio wave travels along $L$ discrete propagation paths (direct Line-of-Sight plus reflections off walls, furniture, and the human chest). Each path $l$ has complex attenuation $a_l(t)$ and propagation delay $\tau_l(t) = d_l(t)/c$. Its baseband Channel Impulse Response (CIR) and Continuous Fourier Transform give the exact Channel Frequency Response (CFR):
+          Radio waves bounce off walls, furniture, and your chest along $L$ paths, each arriving with attenuation $a_l(t)$ and flight delay $\tau_l(t) = d_l(t)/c$. Taking the Fourier dual of the Channel Impulse Response $h(\tau, t)$ shows how path delays create sinusoidal interference ripples across frequency $f_k$:
         </p>
 
         <div class="eq-card">
@@ -153,10 +202,15 @@
             <span>Continuous RF Channel</span>
           </div>
           $$h(\tau, t) = \sum_{l=1}^{L} a_l(t)\,\delta\!\big(\tau - \tau_l(t)\big) \;\xrightarrow{\;\mathcal{F}_\tau\;}\; H(f_k, t) = \sum_{l=1}^{L} a_l(t)\,e^{-j 2\pi f_k \tau_l(t)}$$
+          <div class="symbol-row">
+            <span class="symbol-chip">$L$: total reflection paths</span>
+            <span class="symbol-chip">$a_l(t)$: path gain</span>
+            <span class="symbol-chip">$\tau_l(t) = d_l(t)/c$: time of flight</span>
+          </div>
         </div>
 
         <p>
-          Because a 20 MHz Wi-Fi channel only resolves time-of-flight down to $1/(20\text{ MHz}) = 50\text{ ns}$ ($15\text{ m}$ range bin), individual indoor paths overlap inside $h(\tau, t)$. Yet in the frequency domain $H(f_k, t)$, a small reflection delay $\tau_2 \approx 85\text{ ns}$ produces a clear interference ripple with period $1/\tau_2 \approx 11.8\text{ MHz}$ across the $56$ HT-LTF subcarriers ($17.5\text{ MHz}$ span).
+          A $20\text{ MHz}$ Wi-Fi receiver only resolves delays down to $1/(20\text{ MHz}) = 50\text{ ns}$ ($15\text{ m}$), so reflections overlap in time. In frequency $H(f_k, t)$, however, an $85\text{ ns}$ reflection carves a spectral notch every $1/\tau_2 \approx 11.8\text{ MHz}$ across the $56$ HT-LTF subcarriers ($17.5\text{ MHz}$ span).
         </p>
 
         <div class="lab-card">
@@ -165,7 +219,10 @@
               <span class="lab-badge">Lab 01</span>
               <span class="lab-name">OFDM Subcarrier Frequency Response vs. Scalar RSSI</span>
             </div>
-            <span class="lab-hint">Adjust delay &amp; chest motion to inspect frequency-selective fading</span>
+            <span class="lab-hint">Compare subcarrier sensitivity against flat RSSI</span>
+          </div>
+          <div class="lab-try">
+            <strong>Try this:</strong> Set Delay $\tau_2 = 120\text{ ns}$ and slowly drag <strong>Chest Displacement</strong> from $0$ to $15\text{ mm}$—notice how Scalar RSSI barely budges while deep notches and phase shift dramatically across $k$.
           </div>
           <div class="lab-controls">
             <label class="control-group">
@@ -199,25 +256,36 @@
         <span class="chapter-num">Chapter 02</span>
         <h2>Multipath Superposition &amp; Fresnel Zone Blind Spots</h2>
 
+        <div class="tldr-box">
+          <span class="tldr-label">In Plain English</span>
+          In a room, one radio wave comes from static objects ($H_s$) and a tiny reflected wave comes from your breathing chest ($H_d$). Depending on where you sit—every $3\text{ cm}$ in 2.4 GHz space—those two waves either add smoothly at your true breathing rate or collide head-on, making amplitude wobble at <strong>twice</strong> your true rate
+          <a class="cite-link" href="https://doi.org/10.1145/2971648.2971744" target="_blank" rel="noopener">Wang et al. 2016</a>
+          <a class="cite-link" href="https://doi.org/10.1145/3191785" target="_blank" rel="noopener">Zhang et al. 2018</a>.
+        </div>
+
         <p>
-          Suppose a stationary subject sits near a TX&ndash;RX wireless link. Every reflection off furniture, walls, and the static torso sums into a constant phasor $H_s(f_k)$, while the periodic $3\text{–}8\text{ mm}$ chest wall excursion $x(t) = d_{\text{amp}}\sin(2\pi f_b t)$ modulates the path length of the dynamic reflection by $\Delta d(t) \approx 2\,x(t)\cos\phi$:
+          For a mostly stationary subject whose chest moves back and forth by $x(t) = d_{\text{amp}}\sin(2\pi f_b t)$, all stationary reflections merge into one constant phasor $H_s(f_k)$, while the bouncing chest shifts the dynamic path length by $\Delta d(t) \approx 2\,x(t)\cos\phi$:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
-            <span class="eq-card-tag">Eq (2.1) — Static + Dynamic Phasor Decomposition</span>
+            <span class="eq-card-tag">Eq (2.1) — Static + Dynamic Phasor Model</span>
             <span>Wavelength $\lambda = c/f_0 \approx 12.18\text{ cm}$</span>
           </div>
           $$H(f_k, t) = H_s(f_k) + \sum_{m \in \mathcal{D}} a_m e^{-j 2\pi \frac{d_m(0) + \Delta d_m(t)}{\lambda_k}} = H_s(f_k) + H_d(f_k)\,e^{-j\big(\theta_0 + \Delta\phi(t)\big)}$$
-          <p class="eq-note">where $\Delta\phi(t) = \frac{4\pi}{\lambda} x(t)\cos\phi$. A normal $5\text{ mm}$ breath produces $\Delta\phi_{\text{pk-pk}} \approx \frac{4\pi(0.005)}{0.1218} \approx 0.52\text{ rad}$ ($30^\circ$ rotation) at 2.462 GHz!</p>
+          <div class="symbol-row">
+            <span class="symbol-chip">$H_s$: static walls + torso</span>
+            <span class="symbol-chip">$H_d$: tiny chest reflection</span>
+            <span class="symbol-chip">$\theta_0$: static phase offset</span>
+            <span class="symbol-chip">$\Delta\phi(t) = \frac{4\pi}{\lambda}x(t)\cos\phi$: $5\text{ mm} \approx 0.52\text{ rad}$</span>
+          </div>
         </div>
 
         <h3>Why Subcarriers Enter "Blind Spots" (Frequency Doubling)</h3>
         <p>
-          The geometry of constant excess path length defines concentric prolate ellipsoids around the TX and RX foci—the <strong>Fresnel Zones</strong>. Crossing the $n$-th Fresnel boundary shifts the excess reflection path by $n\,\lambda/2$, rotating the static phase offset $\theta_0 = \angle H_d - \angle H_s$ by $n\pi$.
-        </p>
-        <p>
-          Take the squared magnitude of the complex superposition when $|H_d| \ll |H_s|$:
+          As formalized in the Fresnel Zone sensing model
+          <a class="cite-link" href="https://doi.org/10.1145/2971648.2971744" target="_blank" rel="noopener">Wang et al. 2016</a>,
+          stepping outward from the TX&ndash;RX line crosses ellipses where the reflected path grows by $\lambda/2$ ($6.09\text{ cm}$), rotating $\theta_0$ by $\pi$. Expanding $|H(t)|^2$ around small $\Delta\phi(t)$ reveals the exact mechanism behind frequency doubling:
         </p>
 
         <div class="eq-card">
@@ -232,7 +300,8 @@
         <div class="callout warning">
           <div class="callout-title">Key Physical Trap: Fresnel Peak/Trough Blind Spots ($2\times f_b$)</div>
           <p>
-            Look closely at the $\sin\theta_0$ coefficient: whenever the static phase offset lands near $\theta_0 \approx m\pi$ (exact Fresnel zone peaks and troughs where the dynamic phasor $H_d$ points collinear with $H_s$ and the phase arc lies tangent to a constant-$|H|$ circle), $\sin\theta_0 \to 0$. The linear fundamental vanishes from $|H(t)|$, leaving only $-\frac{1}{2}\cos\theta_0\,\Delta\phi(t)^2 \propto \cos(4\pi f_b t)$—so an amplitude-only monitor reads <strong>$30\text{ brpm}$ instead of $15\text{ brpm}$</strong>! At that exact blind spot, the orthogonal phase quadrature $\angle H(t)$ varies linearly with $\Delta\phi(t)$ at maximum sensitivity.
+            Whenever your torso sits near $\theta_0 \approx m\pi$ (an exact Fresnel peak or trough), $\sin\theta_0 \to 0$. The linear $f_b$ term vanishes from amplitude $|H(t)|$, leaving only $-\frac{1}{2}\cos\theta_0\,\Delta\phi(t)^2 \propto \cos(4\pi f_b t)$—so an amplitude-only monitor reads <strong>$30\text{ brpm}$ instead of $15\text{ brpm}$</strong>! At that exact blind spot, however, the orthogonal phase quadrature $\angle H(t)$ tilts linearly with $\Delta\phi(t)$ at maximum sensitivity
+            <a class="cite-link" href="https://doi.org/10.1145/3351279" target="_blank" rel="noopener">Zeng et al. 2019</a>.
           </p>
         </div>
 
@@ -243,6 +312,9 @@
               <span class="lab-name">Interactive Fresnel Zones &amp; Complex Phasor Blind Spots</span>
             </div>
             <button id="fresnelPlayBtn" class="lab-btn" type="button">Pause</button>
+          </div>
+          <div class="lab-try">
+            <strong>Try this:</strong> Slide <strong>Subject Offset $y$</strong> slowly between $14.5\text{ cm}$ and $23\text{ cm}$—watch the red dot on the phasor arc swing horizontally until Amplitude $|H(t)|$ turns red and doubles to $2\times f$, while Phase stays clean!
           </div>
           <div class="lab-controls">
             <label class="control-group">
@@ -273,43 +345,50 @@
         <span class="chapter-num">Chapter 03</span>
         <h2>Hardware Impairments &amp; Phase Sanitization</h2>
 
+        <div class="tldr-box">
+          <span class="tldr-label">In Plain English</span>
+          Two cheap ESP32 radios don't share an atomic clock or fixed amplifier gain. Raw CSI packets jump randomly in loudness (<strong>AGC</strong>) and tilt wildly in phase (<strong>CFO/SFO</strong>). Two fast, closed-form algebra steps strip out almost all of that hardware drift
+          <a class="cite-link" href="https://doi.org/10.1145/2307636.2307654" target="_blank" rel="noopener">Sen et al. 2012</a>
+          <a class="cite-link" href="https://doi.org/10.1145/3210240.3210314" target="_blank" rel="noopener">Qian et al. 2018</a>.
+        </div>
+
         <p>
-          Raw Wi-Fi CSI read from a commodity chip like an ESP32 is unusable without calibration. Because TX and RX run on unsynchronized crystal oscillators with per-packet Automatic Gain Control (AGC), the measured matrix $\tilde{H}(f_k, t)$ suffers four severe distortions:
+          Because TX and RX crystals drift slightly in frequency and sample timing while the receiver switches Automatic Gain Control (AGC) per packet, every raw frame $\tilde{H}_k(t)$ multiplies the clean physical channel $H_k(t)$ by four hardware corruptions:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
-            <span class="eq-card-tag">Eq (3.1) — Measured Commodity CSI Impairment Model</span>
+            <span class="eq-card-tag">Eq (3.1) — Commodity Wi-Fi CSI Impairment Model</span>
             <span>Per-Packet Randomization</span>
           </div>
           $$\tilde{H}_k(t) = g_{\text{AGC}}(t)\cdot H_k(t)\cdot \exp\!\Big(j\big[\underbrace{\phi_{\text{CFO}}(t)}_{\text{const } \forall k} + \underbrace{2\pi k\,\Delta f\,\tau_{\text{SFO}}(t)}_{\text{linear in } k} + \beta_{\text{PDD}}(t) + \epsilon_{\text{PLL}, k}(t)\big]\Big)$$
         </div>
 
         <ol>
-          <li><strong>AGC Amplitude Jumps $g_{\text{AGC}}(t)$:</strong> Receiver gain steps in discrete 1&ndash;3 dB jumps between packets, flooding the raw magnitude with artificial square-wave steps larger than chest motion.</li>
-          <li><strong>Carrier Frequency Offset $\phi_{\text{CFO}}(t)$:</strong> Uncompensated crystal residual spins the global packet phase uniformly across $[- \pi, +\pi]$ from packet to packet.</li>
-          <li><strong>Sampling Frequency &amp; Packet Detection Delay $\tau_{\text{SFO}}(t), \beta_{\text{PDD}}(t)$:</strong> Half-sample symbol timing jitter ($\pm 25\text{ ns}$) tilts the unwrapped phase linearly across subcarrier index $k$.</li>
-          <li><strong>Residual Nonlinear PLL Phase Noise $\epsilon_{\text{PLL}}(t)$:</strong> Fractional-N PLL quantization inside ESP-class RF front-ends injects broadband phase jitter—on our live $-69\text{ dBm}$ hardware capture, we measured <strong>$0.0689\text{ rad}$ residual phase noise</strong> versus only <strong>$0.0034$ L2 amplitude noise</strong> ($20\times$ higher variance!).</li>
+          <li><strong>AGC Amplitude Jumps $g_{\text{AGC}}(t)$:</strong> Discrete 1&ndash;3 dB receiver amplifier steps add sudden flat shifts larger than chest movement.</li>
+          <li><strong>Carrier Frequency Offset $\phi_{\text{CFO}}(t)$:</strong> Spins every subcarrier's phase uniformly across $[-\pi, +\pi]$ from packet to packet.</li>
+          <li><strong>Sampling Timing &amp; Detection Delay $\tau_{\text{SFO}}(t), \beta_{\text{PDD}}(t)$:</strong> Symbol boundary jitter ($\pm 25\text{ ns}$) tilts the unwrapped phase along a straight line across subcarrier index $k$.</li>
+          <li><strong>Nonlinear PLL Jitter $\epsilon_{\text{PLL}}(t)$:</strong> Synthesizer quantization noise left after linear cleaning. On live $-69\text{ dBm}$ ESP32 captures, we measured <strong>$0.0689\text{ rad}$ PLL phase noise</strong> vs. only <strong>$0.0034$ L2 amplitude noise</strong> ($20\times$ higher variance!).</li>
         </ol>
 
         <h3>Two-Step Per-Packet Sanitization (Exact Closed-Form)</h3>
         <p>
-          First, normalize every packet by its $\ell_2$ Euclidean energy across the $K=28$ symmetric HT-LTF subcarriers ($k \in \{-28,-26,\dots,-2,+2,\dots,+28\}$, so $\bar{k} = 0$ and $\sum k^2 = 8120$):
+          We normalize each packet's Euclidean energy ($\ell_2$ norm) across the $K=28$ symmetric HT-LTF subcarriers ($k \in \{-28,\dots,-2,+2,\dots,+28\}$, where mean $\bar{k}=0$ and $\sum k^2 = 8120$), unwrap phase continuously across $k$, and subtract the exact ordinary least-squares (OLS) line:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
-            <span class="eq-card-tag">Eq (3.2) — L2 AGC Normalization + Closed-Form OLS Linear Phase Removal</span>
-            <span>Zero-Mean Index Trick ($\bar{k} = 0$)</span>
+            <span class="eq-card-tag">Eq (3.2) — L2 AGC Normalization + OLS Linear Phase Removal</span>
+            <span>Symmetric Grid Simplifies OLS ($\bar{k} = 0$)</span>
           </div>
           $$\hat{H}_k^{\text{norm}}(t) = \frac{\sqrt{K}}{\|\tilde{\mathbf{H}}(t)\|_2}\tilde{H}_k(t), \qquad \hat{\phi}_k(t) = \phi_{\text{unwrap}, k}(t) - \hat{m}(t)\,k - \hat{b}(t)$$
           $$\text{where}\quad \hat{b}(t) = \frac{1}{K}\sum_{c=1}^{K}\phi_{\text{unwrap}, c}(t), \qquad \hat{m}(t) = \frac{\sum_{c=1}^{K}\big(\phi_{\text{unwrap}, c}(t)-\hat{b}(t)\big)\,k_c}{\sum_{c=1}^{K} k_c^2}$$
         </div>
 
         <div class="callout insight">
-          <div class="callout-title">Real Hardware Finding: L2 Normalization Preserves Differential Breathing</div>
+          <div class="callout-title">Real Hardware Finding: $43\times$ Phase Jitter Drop</div>
           <p>
-            Unlike $\text{div}$-by-scalar-mean, $\ell_2$ normalization cancels multiplicative AGC steps while preserving true breathing modulation whenever different subcarriers sit at opposing Fresnel slopes (positive $\Delta |H|$ on some $k$, negative on others). On live ESP32 packets, linear phase sanitization reduced raw phase std from <strong>$1.8666\text{ rad}$ down to $0.0428\text{ rad}$</strong> ($43\times$ reduction).
+            Unlike scalar-mean normalization, dividing by $\|\tilde{\mathbf{H}}\|_2$ preserves chest modulation when half the subcarriers rise while the other half fall. On live ESP32 packets, Eq (3.2) compressed raw phase std from <strong>$1.8666\text{ rad}$ down to $0.0428\text{ rad}$</strong> ($43\times$ reduction).
           </p>
         </div>
 
@@ -319,7 +398,10 @@
               <span class="lab-badge">Lab 03</span>
               <span class="lab-name">Impairment Injection &amp; Closed-Form CSI Sanitization</span>
             </div>
-            <span class="lab-hint">Toggle individual RF impairments &amp; sanitization stages</span>
+            <span class="lab-hint">Toggle hardware distortions vs. L2 + OLS correction</span>
+          </div>
+          <div class="lab-try">
+            <strong>Try this:</strong> Uncheck <strong>Apply L2 + OLS Sanitization</strong> to see raw random wrapping &amp; AGC steps overwhelm the waveform, then turn it back on to watch the $40\times+$ collapse!
           </div>
           <div class="lab-controls">
             <div class="toggle-chip-row" style="grid-column: 1 / -1;">
@@ -347,35 +429,43 @@
         <span class="chapter-num">Chapter 04</span>
         <h2>Signal Conditioning &amp; Broadband Dual-Feature MRC</h2>
 
-        <h3>Uniform 20 Hz Binning &amp; Non-Recursive Hampel Despiking</h3>
+        <div class="tldr-box">
+          <span class="tldr-label">In Plain English</span>
+          Averaging all subcarriers together fails because half of them oscillate upside down relative to the other half and cancel out! Instead, we grade all $56$ amplitude and phase channels by periodic smoothness and broadband cleanliness, flip any inverted channels, and sum the best $10$.
+        </div>
+
+        <h3>Uniform 20 Hz Binning, Hampel Despiking &amp; Bandpass Filters</h3>
         <p>
-          Wi-Fi packets arrive asynchronously ($\sim 80\text{ Hz}$ with soft jitter during beacon/SoftAP frames). Averaging sanitized vectors into contiguous $50\text{ ms}$ bins synthesizes a uniform $f_s = 20.0\text{ Hz}$ digital stream with slight Gaussian noise suppression ($\sqrt{4}=2\times$). Before running IIR filters, a <strong>non-recursive rolling Hampel filter</strong> over the last $W=15$ raw bins ($0.75\text{ s}$) clips impulse spikes against an EMA-smoothed MAD scale $\sigma_{\text{MAD}}$:
+          Raw packets arrive at $\sim 80\text{ Hz}$ with slight jitter, so we average sanitized vectors into $50\text{ ms}$ bins ($f_s = 20.0\text{ Hz}$), apply a <strong>15-bin rolling Hampel MAD filter</strong> to clip RF spikes without recursion lag, and split breathing ($0.13\text{–}0.60\text{ Hz}$) from cardiac BCG ($0.85\text{–}2.00\text{ Hz}$):
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
-            <span class="eq-card-tag">Eq (4.1) — Bandpass Conditioning &amp; Causal Linear-Phase FIR</span>
-            <span>Respiration (0.13–0.60 Hz) vs. Cardiac BCG (0.85–2.0 Hz)</span>
+            <span class="eq-card-tag">Eq (4.1) — Bandpass Conditioning &amp; Linear-Phase FIR</span>
+            <span>Respiration (0.13–0.60 Hz)</span>
           </div>
           $$H_{\text{HPF}}(z)\text{ at } f_c = 0.13\text{ Hz}\;\big(\text{2nd-order Butterworth}\big) \;\longrightarrow\; y_b[n] = \sum_{m=0}^{30} h_{\text{Hamming}}[m]\,y_{\text{HPF}}[n - m]$$
-          <p class="eq-note">Why $0.13\text{ Hz}$ ($7.8\text{ brpm}$) high-pass? A 1st-order $0.09\text{ Hz}$ filter leaks $0.06\text{–}0.10\text{ Hz}$ postural/thermal drift, pulling FFT peaks below $12\text{ brpm}$ on quiet breathing. The 31-tap Hamming FIR suppresses out-of-band noise above $0.60\text{ Hz}$ with constant group delay.</p>
+          <p class="eq-note">Moving the high-pass cutoff from a 1st-order $0.09\text{ Hz}$ filter to a steeper 2nd-order $0.13\text{ Hz}$ ($7.8\text{ brpm}$) filter eliminates slow postural/thermal drift that otherwise pulls FFT estimates below $12\text{ brpm}$.</p>
         </div>
 
-        <h3>Why Blind Complex Projection Fails on Real Hardware — Dual-Feature MRC</h3>
+        <h3>Dual-Feature Scoring (Broadband SNR &times; Periodicity)</h3>
         <p>
-          If we stack all $28$ L2-amplitudes and $28$ sanitized phases into $56$ candidate channels $\{x_j(t)\}_{j=1}^{56}$, naively averaging subcarriers cancels out opposing Fresnel polarities ($\pm 1$), while blind $2\times 2$ complex variance maximization latches onto noisy PLL phase jitter ($0.0689\text{ rad}$ vs $0.0034$ amplitude).
-        </p>
-        <p>
-          Our solution scores every channel $j \in \{1..56\}$ over a $15\text{ s}$ decimated window ($10\text{ Hz}$) using three multiplicative criteria—<strong>unbiased normalized autocorrelation periodicity</strong> $r_{\text{AC}}(\tau)$, <strong>spectral concentration</strong>, and <strong>true broadband in-band vs. out-of-band SNR</strong> (measured <em>before</em> low-pass filtering so wideband noise from $0.75\text{–}4.5\text{ Hz}$ stays visible!):
+          Stacking $28$ L2-amplitudes and $28$ sanitized phases gives $56$ candidate channels $\{x_j(t)\}_{j=1}^{56}$. Notice that we measure out-of-band power $P_{\text{HP}}$ <em>before</em> low-pass filtering so wideband phase noise ($0.75\text{–}4.5\text{ Hz}$) gets penalized properly:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
             <span class="eq-card-tag">Eq (4.2) — Broadband Dual-Feature Score &amp; Anchor-Aligned MRC</span>
-            <span>Selects Clean Amp Normally, Phase Only in Blind Spots</span>
+            <span>Auto-Selects Amp Normally, Phase in Blind Spots</span>
           </div>
           $$S_j = r_{\text{AC}, j}^2 \cdot \frac{\max_{f \in \mathcal{B}} P_{\text{BP}, j}(f)}{\sum_{f \in \mathcal{B}} P_{\text{BP}, j}(f)} \cdot \min\!\left(20,\; \frac{\sum_{f \in \mathcal{B}} P_{\text{HP}, j}(f)}{\sum_{f \in \mathcal{O}} P_{\text{HP}, j}(f)}\right)$$
           $$w_j = \begin{cases} \dfrac{\operatorname{sgn}(\mathbf{x}_j \cdot \mathbf{x}_{j^*})\sqrt{S_j}}{\sigma_{\text{HP}, j} + \epsilon}, &amp; j \in \text{Top-}10(S) \\ 0, &amp; \text{otherwise} \end{cases}, \qquad \mathbf{w} \leftarrow \frac{\mathbf{w}}{\|\mathbf{w}\|_2}$$
+          <div class="symbol-row">
+            <span class="symbol-chip">$r_{\text{AC}, j}$: unbiased autocorrelation peak</span>
+            <span class="symbol-chip">$\mathcal{B}$: vital band ($0.13\text{–}0.55\text{ Hz}$)</span>
+            <span class="symbol-chip">$\mathcal{O}$: wideband noise ($0.75\text{–}4.5\text{ Hz}$)</span>
+            <span class="symbol-chip">$j^* = \arg\max S$: anchor trace</span>
+          </div>
         </div>
 
         <div class="lab-card">
@@ -393,6 +483,9 @@
                 </select>
               </label>
             </div>
+          </div>
+          <div class="lab-try">
+            <strong>Try this:</strong> Switch the dropdown between all three scenarios—see how Dual-Feature MRC automatically picks <strong>100% Amp</strong> when PLL phase is noisy, yet flips to <strong>100% Phase</strong> during a Fresnel blind spot!
           </div>
           <div class="lab-stage">
             <div class="canvas-box"><canvas id="labSubcarrier"></canvas></div>
@@ -412,8 +505,14 @@
         <span class="chapter-num">Chapter 05</span>
         <h2>Rate Estimation: Goertzel, Unbiased YIN &amp; Continuous Fusion</h2>
 
+        <div class="tldr-box">
+          <span class="tldr-label">In Plain English</span>
+          Frequency spectra (FFT/Goertzel) can accidentally latch onto double-speed Fresnel harmonics, while naive time-domain correlation drops off on slow breaths. Pairing a fine <strong>Goertzel grid</strong> with the <strong>YIN</strong> fundamental estimator—and blending them smoothly with peak-to-peak intervals—eliminates sudden rate jumps
+          <a class="cite-link" href="https://doi.org/10.1121/1.1458024" target="_blank" rel="noopener">de Cheveigné 2002</a>.
+        </div>
+
         <p>
-          Over a rolling $22\text{ s}$ respiration history ($N = 440$ samples at $20\text{ Hz}$), Rayleigh frequency resolution is $\Delta f_{\text{Rayleigh}} = 1/22\text{ s} \approx 2.73\text{ brpm}$. We apply linear detrending + a Hann window and evaluate a dense $0.005\text{ Hz}$ ($0.3\text{ brpm}$) Goertzel grid from $0.13$ to $0.55\text{ Hz}$, followed by 3-point parabolic peak interpolation:
+          Over a $22\text{ s}$ window ($N = 440$ samples at $20\text{ Hz}$), fundamental resolution is $\Delta f = 1/22\text{ s} \approx 2.73\text{ brpm}$. We apply linear detrending and a Hann window across $0.13\text{–}0.55\text{ Hz}$ ($0.005\text{ Hz}$ Goertzel steps), then refine single-tone peak locations via 3-point parabolic interpolation:
         </p>
 
         <div class="eq-card">
@@ -422,12 +521,14 @@
             <span>FFT / Goertzel Grid Interpolation</span>
           </div>
           $$\delta = \operatorname{clip}\!\left(\frac{1}{2}\frac{P[k-1] - P[k+1]}{P[k-1] - 2P[k] + P[k+1]},\; -0.5,\; +0.5\right), \qquad \hat{f}_{\text{FFT}} = f[k] + \delta\,\Delta f_{\text{grid}}$$
-          <p class="eq-note"><em>Scientific Note:</em> Dense grid sampling or zero-padding interpolates the sinc mainlobe for smooth single-tone localization, but it does <strong>not</strong> increase two-tone resolving power beyond $1/T_{\text{win}}$.</p>
+          <p class="eq-note"><em>Important caveat:</em> Parabolic interpolation and zero-padding make single-tone estimates smooth to $0.1\text{ brpm}$, but they cannot separate two close frequencies closer than $1/T_{\text{win}}$.</p>
         </div>
 
         <h3>Unbiased YIN CMNDF — Fixing Period-Doubling ($T \to 2T$)</h3>
         <p>
-          Standard autocorrelation $R(\tau)$ suffers from $1 - \tau/N$ decay bias, while non-sinusoidal breathing (fast inhale, slow exhale) creates strong spectral harmonics. The <strong>YIN Cumulative Mean Normalized Difference Function (CMNDF)</strong> computes the unbiased squared difference $d(\tau)$ and normalizes by its running mean:
+          In the YIN Cumulative Mean Normalized Difference Function (CMNDF)
+          <a class="cite-link" href="https://doi.org/10.1121/1.1458024" target="_blank" rel="noopener">de Cheveigné 2002</a>,
+          every lag $\tau$ is divided by the cumulative average up to $\tau$ so long lags never gain an unfair dip advantage:
         </p>
 
         <div class="eq-card">
@@ -436,21 +537,26 @@
             <span>Lag $\tau \in [\tau_{\min}, \tau_{\max}]$ ($7.8\text{–}33\text{ brpm}$)</span>
           </div>
           $$d(\tau) = \frac{1}{N - \tau}\sum_{t=0}^{N-\tau-1}\big(x[t] - x[t+\tau]\big)^2, \qquad d'(\tau) = \frac{d(\tau)}{\frac{1}{\tau}\sum_{j=1}^{\tau} d(j)}$$
-          <p class="eq-note">Crucial rule: instead of taking $\arg\min_\tau d'(\tau)$ globally—which skips $\tau = T$ for $\tau = 2T$ whenever consecutive breaths vary by 25% in depth—we pick the <strong>earliest local minimum</strong> satisfying $d'(\tau) \le \min\big(0.70,\; \max(0.45,\; d'_{\min} + 0.15)\big)$!</p>
+          <p class="eq-note">Rather than picking the global minimum—which jumps from $T$ to $2T$ whenever consecutive breaths differ slightly in depth—we select the <strong>earliest local minimum</strong> below the adaptive threshold:</p>
+          $$d'(\tau) \le \min\!\big(0.70,\; \max(0.45,\; d'_{\min} + 0.15)\big)$$
         </div>
 
         <h3>Continuous Confidence-Weighted Gaussian Fusion</h3>
         <p>
-          Hard `if/else` thresholds (such as switching rules at $|\hat{r}_{\text{FFT}} - \hat{r}_{\text{YIN}}| = 3.5\text{ brpm}$) inject sudden $3\text{–}4\text{ brpm}$ step jumps on live displays, while a low-confidence YIN (`yin_conf = 0`) pulls estimates down. Instead, we fuse Goertzel $\hat{r}_{\text{FFT}}$, YIN $\hat{r}_{\text{YIN}}$ (gated at $\text{conf} \ge 0.35$), and median inter-breath peak interval $\hat{r}_{\text{IBI}}$ smoothly via Gaussian proximity kernels:
+          Hard <code>if/else</code> thresholds create $3\text{–}4\text{ brpm}$ discontinuities when noisy estimates hover near a cutoff, and zero-confidence YIN estimates can corrupt valid FFT peaks. Weighting each estimator smoothly by its confidence and Gaussian agreement removes step jumps completely:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
             <span class="eq-card-tag">Eq (5.3) — Smooth Gaussian-Kernel Sensor Fusion</span>
-            <span>Zero Discontinuous Branch Switching</span>
+            <span>Continuous Estimate Blending</span>
           </div>
           $$\hat{r}_{\text{meas}} = \frac{w_{\text{FFT}}\hat{r}_{\text{FFT}} + w_{\text{YIN}}\hat{r}_{\text{YIN}} + w_{\text{IBI}}\hat{r}_{\text{IBI}}}{w_{\text{FFT}} + w_{\text{YIN}} + w_{\text{IBI}}}, \qquad w_m = c_m\,\exp\!\left(-\frac{(\hat{r}_m - \hat{r}_{\text{FFT}})^2}{2\sigma^2}\right)$$
-          <p class="eq-note">Unless strong YIN + IBI consensus ($\text{conf}_{\text{YIN}} \ge 0.70, |\hat{r}_{\text{YIN}}-\hat{r}_{\text{IBI}}| \le 3\text{ brpm}$) overrides a locked 2&times; harmonic above $20.4\text{ brpm}$.</p>
+          <div class="symbol-row">
+            <span class="symbol-chip">$c_{\text{YIN}}$: zeroed if $\text{conf} &lt; 0.35$</span>
+            <span class="symbol-chip">$\hat{r}_{\text{IBI}}$: median peak interval</span>
+            <span class="symbol-chip">$\sigma = 3.5\text{ brpm}$</span>
+          </div>
         </div>
 
         <div class="lab-card">
@@ -459,7 +565,10 @@
               <span class="lab-badge">Lab 05</span>
               <span class="lab-name">Goertzel Spectrum + YIN CMNDF + Harmonic Guard Sandbox</span>
             </div>
-            <span class="lab-hint">Inject 2nd harmonic distortion or noise to observe YIN lock &amp; fusion</span>
+            <span class="lab-hint">Real JS Goertzel + YIN running over 440 samples</span>
+          </div>
+          <div class="lab-try">
+            <strong>Try this:</strong> Push <strong>2nd Harmonic</strong> to $110\%$ at $13\text{ brpm}$—the Goertzel curve peaks on the $26\text{ brpm}$ harmonic, yet the red YIN dot locks onto the true $13\text{ brpm}$ valley and pulls FFT back down!
           </div>
           <div class="lab-controls">
             <label class="control-group">
@@ -494,15 +603,20 @@
         <span class="chapter-num">Chapter 06</span>
         <h2>Temporal Stabilization, Kalman Tracking &amp; Presence Gating</h2>
 
+        <div class="tldr-box">
+          <span class="tldr-label">In Plain English</span>
+          Even good estimators misfire on isolated frames, and SoftAP Wi-Fi polling pauses ESP-NOW packets for a few hundred milliseconds. Passing rates through a <strong>5-sample median</strong> + <strong>damped Kalman tracker</strong> stops wild numbers, while a broadband power ratio prevents hallucinating vitals in an empty room.
+        </div>
+
         <h3>5-Sample Rolling Median Pre-Filter + Damped 1D Kalman Filter</h3>
         <p>
-          Even with Gaussian fusion, running rate estimation every $0.3\text{ s}$ ($3.33\text{ Hz}$) means transient window edge artifacts can spike raw $\hat{r}_{\text{meas}}$. Passing confident estimates through a <strong>5-sample rolling median</strong> ($1.5\text{ s}$ span) rejects isolated outliers completely with zero linear lag on steady slopes, before feeding an innovation-clamped 1D Kalman tracker:
+          Running rate updates at $\Delta t_{\text{upd}} = 0.3\text{ s}$ means an unfiltered outlier moves even a moderately smoothed Kalman tracker. Placing a 5-sample median ($1.5\text{ s}$ span) ahead of the Kalman stage eliminates isolated spikes while preserving a smooth $\tau_{\text{eff}} \approx 4.2\text{ s}$ physiological tracking time constant:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
-            <span class="eq-card-tag">Eq (6.1) — 1D Kalman Update &amp; Steady-State Time Constant</span>
-            <span>Tuned at $\Delta t_{\text{upd}} = 0.3\text{ s}$ ($q=0.020, r=4.0/c$)</span>
+            <span class="eq-card-tag">Eq (6.1) — 1D Kalman Update &amp; Steady-State Gain</span>
+            <span>Update Cadence $\Delta t_{\text{upd}} = 0.3\text{ s}$</span>
           </div>
           $$P_{k|k-1} = P_{k-1} + Q, \qquad K_k = \frac{P_{k|k-1}}{P_{k|k-1} + R_{\text{eff}}}, \qquad \hat{x}_k = \hat{x}_{k-1} + K_k\operatorname{clip}\!\big(\tilde{r}_{\text{med}} - \hat{x}_{k-1}, -\Delta_{\max}, \Delta_{\max}\big)$$
           $$K_\infty \approx \sqrt{\frac{Q}{R}} \approx 0.071 \implies \tau_{\text{eff}} = \frac{\Delta t_{\text{upd}}}{K_\infty} \approx 4.2\text{ s}$$
@@ -515,6 +629,9 @@
               <span class="lab-name">Rolling 5-Sample Median vs. Unfiltered Kalman Spike Response</span>
             </div>
             <button id="kalRegenBtn" class="lab-btn primary" type="button">Regenerate Noise</button>
+          </div>
+          <div class="lab-try">
+            <strong>Try this:</strong> Crank <strong>Outlier Spike Prob</strong> to $25\%$—the dashed amber Kalman-only line lurches toward gray outlier dots, whereas the solid blue <strong>5-Med + Kalman</strong> line tracks the real $14 \to 20\text{ brpm}$ step cleanly!
           </div>
           <div class="lab-controls">
             <label class="control-group">
@@ -543,11 +660,11 @@
 
         <h3>Anti-Hallucination Presence Gating &amp; Micro-Gap Resilience</h3>
         <ul>
-          <li><strong>Unwhitened Broadband VPR:</strong> Measured across an unfiltered broadband projection from $0.14$ to $4.80\text{ Hz}$:
+          <li><strong>Unwhitened Broadband VPR:</strong> Evaluated across the unfiltered signal from $0.14$ to $4.80\text{ Hz}$:
             $$\text{VPR} = \frac{P(0.14\text{–}0.50\text{ Hz})}{P(0.14\text{–}4.80\text{ Hz})} \times 100\%$$
-            In an empty room, white RF noise stays flat ($\text{VPR} \approx 4\text{–}10\%$); human respiration concentrates $\text{VPR} \ge 28\%\text{–}85\%$.</li>
-          <li><strong>Motion-Before-Silence Vacancy vs. Pause Candidate:</strong> If chest amplitude collapses right after a high-energy walking burst (&lt;$8\text{ s}$ prior), the subject left the room (`BEAM CLEAR`). Only a sudden respiratory drop following quiet, locked breathing—especially while cardiac BCG SNR remains active—triggers the research-only `BREATH HOLD / RESP PAUSE` timer ($&ge; 2.5\text{ s}$ initial hold, $&ge; 10\text{ s}$ pause candidate).</li>
-          <li><strong>3-Tier RF Gap Handling:</strong> SoftAP HTTP traffic over shared Wi-Fi radio can pause ESP-NOW packets for $150\text{–}400\text{ ms}$. Instead of fabricating synthetic periodicity or wiping valid rates on $&gt;100\text{ ms}$ jitter, we reuse up to $150\text{ ms}$, freeze DSP filter advancement silently up to $1.5\text{ s}$, and flag explicit `DATA GAP (REACQUIRING)` only beyond $1.5\text{ s}$ (paired with a $10\text{ s}$ confidence staleness grace hold).</li>
+            In an empty room, broadband noise stays flat ($\text{VPR} \approx 4\text{–}10\%$); human respiration concentrates $\text{VPR} \ge 28\%\text{–}85\%$.</li>
+          <li><strong>Motion-Before-Silence Vacancy vs. Pause Candidate:</strong> If chest amplitude drops right after high-energy walking ($&lt; 8\text{ s}$ prior), the person left the room (<code>BEAM CLEAR</code>). Only quiet, locked breathing suddenly flattening—especially alongside cardiac BCG energy—starts the research-only <code>BREATH HOLD / RESP PAUSE</code> timer ($\ge 2.5\text{ s}$ initial hold, $\ge 10\text{ s}$ pause candidate).</li>
+          <li><strong>3-Tier RF Gap Handling:</strong> SoftAP dashboard HTTP polls occasionally stall ESP-NOW packets for $150\text{–}400\text{ ms}$. We reuse bins up to $150\text{ ms}$, freeze DSP filter advancement silently up to $1.5\text{ s}$, and flag explicit <code>DATA GAP (REACQUIRING)</code> only past $1.5\text{ s}$ (alongside a $10\text{ s}$ confidence staleness grace hold).</li>
         </ul>
       </article>
 
@@ -559,15 +676,21 @@
         <h2>Dual-ESP32 System Architecture &amp; Binary Protocol v2</h2>
 
         <p>
-          Our reference implementation (<a href="https://github.com/hadjei/WIFI_CSI" target="_blank" rel="noopener"><code>hadjei/WIFI_CSI</code></a>) runs on two commodity ESP32-D0WD-V3 boards configured on Wi-Fi Channel 11 (`2.462 GHz`, `WIFI_BW_HT20`) with a deterministic 80 Hz ESP-NOW broadcast transmitter and dual-core receiver.
+          Everything derived above runs natively in our open-source hardware repository
+          <a class="cite-link" href="https://github.com/hadjei/WIFI_CSI" target="_blank" rel="noopener">hadjei/WIFI_CSI</a>
+          built atop the Espressif CSI driver
+          <a class="cite-link" href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-guides/wifi.html#wi-fi-channel-state-information" target="_blank" rel="noopener">ESP-IDF CSI Docs</a>
+          and
+          <a class="cite-link" href="https://github.com/espressif/esp-csi" target="_blank" rel="noopener">espressif/esp-csi</a>.
+          Two ESP32-D0WD-V3 boards operate on Channel 11 (<code>2.462 GHz</code>, <code>WIFI_BW_HT20</code>) using a deterministic 80 Hz ESP-NOW transmitter and a dual-core receiver hosting an offline mobile web UI at <code>http://192.168.4.1</code>.
         </p>
 
         <div class="arch-diagram">
           <div class="arch-grid">
             <div class="arch-node">
-              <div class="arch-node-tag">ESP32 TX • Core 0/1</div>
-              <h4>80 Hz ESP-NOW Pacer</h4>
-              <p>Broadcasts <code>MCS0_LGI</code> HT20 frames every $12.5\text{ ms}$ using <code>vTaskDelayUntil</code> with send-failure counters.</p>
+              <div class="arch-node-tag">ESP32 TX • 80 Hz Pacer</div>
+              <h4>ESP-NOW Transmitter</h4>
+              <p>Broadcasts <code>MCS0_LGI</code> HT20 frames every $12.5\text{ ms}$ via <code>vTaskDelayUntil</code> with send-failure counters.</p>
             </div>
             <div class="arch-node">
               <div class="arch-node-tag">ESP32 RX • Core 0 + Wi-Fi</div>
@@ -575,16 +698,16 @@
               <p><code>wifi_csi_rx_cb()</code> copies raw bytes non-blockingly into two FreeRTOS queues (DSP &amp; UART) + hosts <code>192.168.4.1</code>.</p>
             </div>
             <div class="arch-node">
-              <div class="arch-node-tag">ESP32 RX • Core 1 + Host PC</div>
+              <div class="arch-node-tag">ESP32 RX • Core 1 + PC</div>
               <h4>20 Hz DSP &amp; CRC-16 Stream</h4>
-              <p>Core 1 runs L2 + linear phase, Hampel, IIR/FIR, YIN &amp; Kalman; dedicated UART task streams 921,600 baud v2 frames.</p>
+              <p>Core 1 runs L2 + OLS phase, Hampel, IIR/FIR, YIN &amp; Kalman; dedicated UART task streams 921,600 baud v2 frames.</p>
             </div>
           </div>
         </div>
 
-        <h3>Exact ESP32 HT20 CSI Buffer Memory Layout (`256` Bytes)</h3>
+        <h3>Exact ESP32 HT20 CSI Buffer Memory Layout (<code>256</code> Bytes)</h3>
         <p>
-          Empirical verification on live ESP32-D0WD-V3 packets shows `rx_ctrl.sig_len` / `csi_info.len = 256` bytes (`128` complex pairs in **`[imag, real]`** signed `int8` byte order). Notice that the second half (HT-LTF) delivers $2\times$ higher amplitude and cleaner orthogonality than L-LTF:
+          Verified against live ESP32-D0WD-V3 packets: each frame delivers <code>csi_info.len = 256</code> bytes (<code>128</code> complex pairs stored in signed <code>int8</code> <strong><code>[imag, real]</code></strong> byte order). Using the second half (HT-LTF) provides $2\times$ stronger subcarrier magnitude and cleaner orthogonality than Legacy L-LTF:
         </p>
 
         <div class="table-wrap">
@@ -592,7 +715,7 @@
             <thead>
               <tr>
                 <th>Byte Range</th>
-                <th>Pair Index (`c`)</th>
+                <th>Pair Index (<code>c</code>)</th>
                 <th>Field &amp; Subcarriers</th>
                 <th>Firmware Notes</th>
               </tr>
@@ -602,13 +725,13 @@
                 <td><code>0 .. 127</code></td>
                 <td><code>0 .. 63</code></td>
                 <td>Legacy L-LTF</td>
-                <td>Pair `0` is `first_word_invalid`; pairs `27..37` are exact zero guards.</td>
+                <td>Pair <code>0</code> is <code>first_word_invalid</code>; pairs <code>27..37</code> are exact zero guards.</td>
               </tr>
               <tr>
                 <td><code>128 .. 183</code></td>
                 <td><code>64 .. 92</code></td>
                 <td>HT-LTF DC + Positive ($k=0, +1..+28$)</td>
-                <td>Pair `64` is DC null; pairs `65..92` carry $+1..+28$ (`int8 [imag, real]`).</td>
+                <td>Pair <code>64</code> is DC null; pairs <code>65..92</code> carry $+1..+28$ (<code>int8 [imag, real]</code>).</td>
               </tr>
               <tr>
                 <td><code>184 .. 199</code></td>
@@ -620,15 +743,15 @@
                 <td><code>200 .. 255</code></td>
                 <td><code>100 .. 127</code></td>
                 <td>HT-LTF Negative ($k=-28..-1$)</td>
-                <td>Sorted before $+1..+28$ so phase unwrapping spans continuously $[-28, +28]$.</td>
+                <td>Ordered before $+1..+28$ so unwrapping spans continuously $[-28, +28]$.</td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <h3>Decoupled Binary Protocol v2 (`277` Bytes per HT20 Frame)</h3>
+        <h3>Decoupled Binary Protocol v2 (<code>277</code> Bytes per HT20 Frame)</h3>
         <p>
-          Never call `uart_write_bytes()` directly inside `wifi_csi_rx_cb()`: stalling inside the Wi-Fi ISR starves baseband callbacks. Instead, `wifi_csi_rx_cb()` enqueues raw CSI payloads to a dedicated UART writer task framing packets with <strong>CRC-16/CCITT</strong> (`poly 0x1021`, `init 0xFFFF`):
+          To keep the Wi-Fi task responsive, <code>wifi_csi_rx_cb()</code> never calls UART I/O directly; it enqueues frames to a dedicated writer task using <strong>CRC-16/CCITT</strong> (<code>poly 0x1021</code>, <code>init 0xFFFF</code>):
         </p>
 
         <div class="table-wrap">
@@ -642,13 +765,13 @@
               </tr>
             </thead>
             <tbody>
-              <tr><td><code>0..1</code></td><td>2 B</td><td><code>magic</code></td><td>Frame sync header `0xAA 0x55`</td></tr>
-              <tr><td><code>2..3</code></td><td>2 B</td><td><code>version, type</code></td><td>Protocol version (`2`) + payload type (`1 = HT20 CSI`)</td></tr>
-              <tr><td><code>4..11</code></td><td>8 B</td><td><code>seq, ts_us</code></td><td>Monotonic `uint32` TX sequence + microsecond RX timestamp</td></tr>
-              <tr><td><code>12..15</code></td><td>4 B</td><td><code>rssi, nf, ch, mode</code></td><td>Signed RSSI, noise floor, Wi-Fi channel, `sig_mode`</td></tr>
-              <tr><td><code>16..17</code></td><td>2 B</td><td><code>csi_len</code></td><td>Payload byte length (clamped `<= 512`, `256` on HT20)</td></tr>
-              <tr><td><code>18..N-4</code></td><td>`csi_len`</td><td><code>payload[]</code></td><td>Raw signed `int8` `[imag, real]` subcarrier pairs</td></tr>
-              <tr><td><code>N-3..N-1</code></td><td>3 B</td><td><code>crc16, tail</code></td><td>CRC-16/CCITT over bytes `0..N-4` + tail marker `0xAA`</td></tr>
+              <tr><td><code>0..1</code></td><td>2 B</td><td><code>magic</code></td><td>Frame sync header <code>0xAA 0x55</code></td></tr>
+              <tr><td><code>2..3</code></td><td>2 B</td><td><code>version, type</code></td><td>Protocol version (<code>2</code>) + payload type (<code>1 = HT20 CSI</code>)</td></tr>
+              <tr><td><code>4..11</code></td><td>8 B</td><td><code>seq, ts_us</code></td><td>Monotonic <code>uint32</code> TX sequence + microsecond RX timestamp</td></tr>
+              <tr><td><code>12..15</code></td><td>4 B</td><td><code>rssi, nf, ch, mode</code></td><td>Signed RSSI, noise floor, Wi-Fi channel, <code>sig_mode</code></td></tr>
+              <tr><td><code>16..17</code></td><td>2 B</td><td><code>csi_len</code></td><td>Payload byte length (clamped <code>&lt;= 512</code>, <code>256</code> on HT20)</td></tr>
+              <tr><td><code>18..N-4</code></td><td><code>csi_len</code></td><td><code>payload[]</code></td><td>Raw signed <code>int8</code> <code>[imag, real]</code> subcarrier pairs</td></tr>
+              <tr><td><code>N-3..N-1</code></td><td>3 B</td><td><code>crc16, tail</code></td><td>CRC-16/CCITT over bytes <code>0..N-4</code> + tail marker <code>0xAA</code></td></tr>
             </tbody>
           </table>
         </div>
@@ -686,29 +809,133 @@ float slope = num / DSP_K_VAR; // sum(k^2) = 8120.0f (mean k = 0)</code></pre>
            ================================================================ -->
       <article id="ch8-validation" class="chapter">
         <span class="chapter-num">Chapter 08</span>
-        <h2>Validation Methodology, Honest Limits &amp; References</h2>
+        <h2>Validation Checklist, Reference Papers &amp; Direct Links</h2>
 
         <div class="callout hardware">
           <div class="callout-title">Scientific Rigor Checklist Before Claiming Clinical Accuracy</div>
           <p>
-            Signal processing gains like clean waveforms and high spectral SNR do <strong>not</strong> by themselves prove clinical accuracy. A contactless research system becomes scientifically valid only after synchronized evaluation against ground-truth references (piezoelectric respiration belt and PPG/ECG):
+            Clean waveforms and high spectral SNR show good internal consistency—they do <strong>not</strong> establish medical accuracy without synchronized ground-truth reference validation against a respiration belt and ECG/PPG monitor:
           </p>
         </div>
 
         <ul>
-          <li><strong>Report Empirical Error Distributions:</strong> Publish Mean Absolute Error (MAE), RMSE, median absolute error, Bland&ndash;Altman 95% limits of agreement, and dropout/blank rates broken down by posture, TX&ndash;RX distance, and breathing depth.</li>
-          <li><strong>Do Not Overclaim Heuristic SQI:</strong> Quality percentages computed from `rr_snr`, `yin_conf`, and estimator agreement reflect internal signal consistency—not calibrated clinical accuracy probabilities—until regressed against reference ground truth.</li>
-          <li><strong>Caution on Respiratory Pause Labels:</strong> Any non-contact breath-hold detector is a <em>research alert only</em> (`RESPIRATORY PAUSE [RESEARCH]`), never a clinical apnea alarm, because calm breathing at an amplitude/phase transition or slight posture shifts can temporarily attenuate chest SNR.</li>
+          <li><strong>Report Error Distributions:</strong> Publish Mean Absolute Error (MAE), RMSE, Bland&ndash;Altman 95% limits of agreement, and dropout rates across posture, TX&ndash;RX distance, and breathing depth.</li>
+          <li><strong>Distinguish Heuristic SQI from Probabilities:</strong> Composite confidence values derived from <code>rr_snr</code>, <code>yin_conf</code>, and estimator agreement reflect signal stability, not calibrated error likelihoods.</li>
+          <li><strong>Label Pause Alerts Honestly:</strong> Any RF breath-hold detector should carry a research-only label (<code>RESPIRATORY PAUSE [RESEARCH]</code>) rather than a clinical apnea claim.</li>
         </ul>
 
-        <h3>Key Literature &amp; Codebase Links</h3>
-        <ol class="refs-list">
-          <li><strong>Full ESP32 Firmware &amp; Python DSP Repo:</strong> <a href="https://github.com/hadjei/WIFI_CSI" target="_blank" rel="noopener">github.com/hadjei/WIFI_CSI</a> — On-chip Core 1 C DSP, HTML5 ICU sweep dashboard, Binary Protocol v2 parser, and 21 automated unit tests.</li>
-          <li><strong>Fresnel Zone Model for Wi-Fi Sensing:</strong> Wang et al., <em>"Human Respiration Detection with Commodity WiFi Devices: Do User Location and Body Orientation Matter?"</em>, ACM UbiComp 2016 (Formulates Eq. 2.1&ndash;2.2 Fresnel blind spots and opposing phase quadrature recovery).</li>
-          <li><strong>YIN Fundamental Estimator:</strong> de Cheveign&eacute; &amp; Kawahara, <em>"YIN, a fundamental frequency estimator for speech and music"</em>, JASA 2002 (Establishes CMNDF Eq. 5.2 and earliest-valley selection).</li>
-          <li><strong>Commodity Wi-Fi Phase Calibration:</strong> Sen et al., <em>"You Are Facing the Mona Lisa: Spot Localization Using PHY Layer Information"</em> &amp; Qian et al., <em>"Widar2.0"</em> (OLS linear SFO/PDD sanitization Eq. 3.2).</li>
-          <li><strong>ESP-CSI Framework:</strong> Espressif Systems, <a href="https://github.com/espressif/esp-csi" target="_blank" rel="noopener">github.com/espressif/esp-csi</a> (Hardware CSI driver API for ESP32 / ESP32-S3 / ESP32-C3).</li>
-        </ol>
+        <h3 class="ref-section-title">Foundational Research Papers</h3>
+        <div class="ref-grid">
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">ACM Computing Surveys • 2019</span>
+              <h4>WiFi Sensing with Channel State Information: A Survey</h4>
+              <div class="ref-authors">Yongsen Ma, Gang Zhou, Shuangquan Wang</div>
+              <p class="ref-summary">Comprehensive mathematical taxonomy of OFDM CSI extraction, hardware noise models, and human sensing applications.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1145/3310194" target="_blank" rel="noopener">DOI 10.1145/3310194 ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">ACM UbiComp • 2016</span>
+              <h4>Human Respiration Detection with Commodity WiFi Devices</h4>
+              <div class="ref-authors">Hao Wang, Daqing Zhang, Junyi Ma, Yasha Wang, Dan Wu et al.</div>
+              <p class="ref-summary">Introduces the Fresnel Zone sensing model proving location-dependent 2&times; blind spots and orientation sensitivity.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1145/2971648.2971744" target="_blank" rel="noopener">DOI 10.1145/2971648.2971744 ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">ACM IMWUT • 2018</span>
+              <h4>From Fresnel Diffraction Model to Fine-grained Human Respiration Sensing</h4>
+              <div class="ref-authors">Fusang Zhang, Daqing Zhang, Jie Xiong, Hao Wang et al.</div>
+              <p class="ref-summary">Extends multi-zone Fresnel diffraction geometry to through-wall and subtle millimeter thoracic displacements.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1145/3191785" target="_blank" rel="noopener">DOI 10.1145/3191785 ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">ACM IMWUT • 2019</span>
+              <h4>FarSense: Pushing the Range Limit of WiFi-based Respiration Sensing</h4>
+              <div class="ref-authors">Youwei Zeng, Dan Wu, Jie Xiong, Enze Yi, Ruiyang Gao, Daqing Zhang</div>
+              <p class="ref-summary">Demonstrates complex phase/amplitude quadrature orthogonality so blind-spot sensing remains reliable across rooms.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1145/3351279" target="_blank" rel="noopener">DOI 10.1145/3351279 ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">ACM MobiSys • 2012</span>
+              <h4>You Are Facing the Mona Lisa: Spot Localization Using PHY Information</h4>
+              <div class="ref-authors">Souvik Sen, Božidar Radunović, Romit Roy Choudhury, Tom Minka</div>
+              <p class="ref-summary">Early demonstration of linear SFO/PDD slope calibration across unwrapped OFDM subcarriers in commodity Wi-Fi chips.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1145/2307636.2307654" target="_blank" rel="noopener">DOI 10.1145/2307636.2307654 ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">ACM MobiSys • 2018</span>
+              <h4>Widar2.0: Passive Human Tracking with a Single Wi-Fi Link</h4>
+              <div class="ref-authors">Kun Qian, Chenshu Wu, Yi Zhang, Guidong Zhang, Zheng Yang, Yunhao Liu</div>
+              <p class="ref-summary">Formulates joint multi-parameter CSI sanitization removing random packet timing, CFO, and gain scaling offsets.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1145/3210240.3210314" target="_blank" rel="noopener">DOI 10.1145/3210240.3210314 ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">JASA • 2002</span>
+              <h4>YIN, a Fundamental Frequency Estimator for Speech and Music</h4>
+              <div class="ref-authors">Alain de Cheveigné, Hideki Kawahara</div>
+              <p class="ref-summary">Defines the unbiased CMNDF difference function and earliest-valley threshold preventing fundamental-to-octave skips.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://doi.org/10.1121/1.1458024" target="_blank" rel="noopener">DOI 10.1121/1.1458024 ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="ref-section-title">Hardware Documentation &amp; Open-Source Codebases</h3>
+        <div class="ref-grid">
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">Companion Firmware &amp; Python Suite</span>
+              <h4>hadjei/WIFI_CSI — Dual-ESP32 Vital Signs Monitor</h4>
+              <p class="ref-summary">Complete C firmware (Core 1 DSP, SoftAP ICU web UI, Binary Protocol v2), shared Python DSP module, and 21 unit tests.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://github.com/hadjei/WIFI_CSI" target="_blank" rel="noopener">GitHub Repo ↗</a>
+            </div>
+          </div>
+
+          <div class="ref-card">
+            <div>
+              <span class="ref-tag">Official Espressif Reference</span>
+              <h4>ESP-IDF Programming Guide — Wi-Fi CSI API</h4>
+              <p class="ref-summary">Official API documentation for <code>esp_wifi_set_csi_rx_cb()</code>, HT-LTF configuration flags, and menuconfig setup.</p>
+            </div>
+            <div class="ref-links">
+              <a class="ref-btn" href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-guides/wifi.html#wi-fi-channel-state-information" target="_blank" rel="noopener">ESP-IDF Docs ↗</a>
+              <a class="ref-btn" href="https://github.com/espressif/esp-csi" target="_blank" rel="noopener">espressif/esp-csi ↗</a>
+            </div>
+          </div>
+        </div>
       </article>
 
     </main>
