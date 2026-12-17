@@ -7,19 +7,19 @@ function getThemePalette() {
   const dark = document.documentElement.getAttribute("data-theme") === "dark";
   return {
     dark,
-    bg: dark ? "#0d1526" : "#ffffff",
-    panelBg: dark ? "#111c33" : "#f8fafc",
-    grid: dark ? "rgba(148, 163, 184, 0.14)" : "rgba(15, 23, 42, 0.08)",
-    axis: dark ? "rgba(148, 163, 184, 0.4)" : "rgba(15, 23, 42, 0.28)",
-    text: dark ? "#e2e8f0" : "#0f172a",
-    muted: dark ? "#94a3b8" : "#64748b",
-    blue: dark ? "#60a5fa" : "#2563eb",
-    blueSoft: dark ? "rgba(96, 165, 250, 0.18)" : "rgba(37, 99, 235, 0.12)",
-    teal: dark ? "#2dd4bf" : "#0d9488",
-    tealSoft: dark ? "rgba(45, 212, 191, 0.18)" : "rgba(13, 148, 136, 0.12)",
-    amber: dark ? "#fbbf24" : "#d97706",
-    crimson: dark ? "#f87171" : "#dc2626",
-    emerald: dark ? "#34d399" : "#059669",
+    bg: dark ? "#0d1117" : "#ffffff",
+    panelBg: dark ? "#161b22" : "#f9fafb",
+    grid: dark ? "rgba(230, 237, 243, 0.08)" : "rgba(17, 24, 39, 0.07)",
+    axis: dark ? "rgba(230, 237, 243, 0.30)" : "rgba(17, 24, 39, 0.28)",
+    text: dark ? "#e6edf3" : "#111827",
+    muted: dark ? "#8b949e" : "#6b7280",
+    blue: dark ? "#79c0ff" : "#1d4ed8",
+    blueSoft: dark ? "rgba(121, 192, 255, 0.18)" : "rgba(29, 78, 216, 0.14)",
+    teal: dark ? "#c9d1d9" : "#334155",
+    tealSoft: dark ? "rgba(201, 209, 217, 0.14)" : "rgba(51, 65, 85, 0.12)",
+    amber: dark ? "#8b949e" : "#6b7280",
+    crimson: dark ? "#f87171" : "#b91c1c",
+    emerald: dark ? "#e6edf3" : "#111827",
   };
 }
 
@@ -365,7 +365,7 @@ function initLabFresnel() {
     document.getElementById("fresnelZoneOut").textContent = `Q = ${nZone.toFixed(2)} (θ = ${((theta0 * 180) / Math.PI % 360).toFixed(0)}°)`;
     const regimeEl = document.getElementById("fresnelRegimeOut");
     regimeEl.textContent = isBlindSpot ? "QUAD BLIND SPOT (|H| Doubles to 2×f!)" : "LINEAR AMPLITUDE ZONE (Clean f_b)";
-    regimeEl.style.color = isBlindSpot ? "var(--crimson)" : "var(--emerald)";
+    regimeEl.style.color = isBlindSpot ? "var(--alert)" : "var(--text)";
     document.getElementById("fresnelAmpFreqOut").textContent = isBlindSpot ? `${(bpm * 2).toFixed(0)} brpm (2×f!)` : `${bpm.toFixed(0)} brpm`;
     document.getElementById("fresnelPhFreqOut").textContent = `${bpm.toFixed(0)} brpm`;
 
