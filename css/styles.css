@@ -439,6 +439,20 @@ code {
   font-weight: 600;
 }
 
+.toc-part {
+  margin: 16px 0 6px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.toc-part:first-of-type {
+  margin-top: 0;
+}
+
 .toc-note {
   margin-top: 22px;
   padding-top: 14px;
@@ -451,6 +465,40 @@ code {
 /* ---------- Main Chapters & Typography ---------- */
 .article-main {
   min-width: 0;
+}
+
+.part-banner {
+  min-width: 0;
+  max-width: 100%;
+  margin: 8px 0 32px;
+  padding: 14px 0 12px;
+  border-top: 2px solid var(--text);
+  border-bottom: 1px solid var(--border);
+}
+
+.part-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.part-banner h2 {
+  margin: 0 0 4px;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.part-banner p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--text-muted);
 }
 
 .chapter {

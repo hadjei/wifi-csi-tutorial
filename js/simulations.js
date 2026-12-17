@@ -113,9 +113,9 @@ function initHeroCanvas() {
     ctx.lineTo(w - padX, topH + 6);
     ctx.stroke();
 
-    // Bottom half: Projected thoracic breathing wave & cardiac BCG ripple
+    // Bottom half: Dynamic multipath motion envelope
     ctx.fillStyle = p.muted;
-    ctx.fillText("RESIDUAL THORACIC ENVELOPE (0.13-0.60 Hz)", padX, topH + 24);
+    ctx.fillText("EXTRACTED DYNAMIC MOTION ENVELOPE", padX, topH + 24);
 
     const waveY0 = topH + 86;
     ctx.strokeStyle = p.grid;
@@ -342,7 +342,7 @@ function initLabFresnel() {
     const yPerp = parseFloat(sY.value);
     const bpm = parseFloat(sBpm.value);
     document.getElementById("fresnelYVal").textContent = `${(yPerp * 100).toFixed(1)} cm`;
-    document.getElementById("fresnelBpmVal").textContent = `${bpm.toFixed(0)} brpm`;
+    document.getElementById("fresnelBpmVal").textContent = `${bpm.toFixed(0)} cpm`;
 
     // 2.462 GHz -> lambda = 0.1218 m, TX-RX separation d = 1.6 m
     const lambda = 0.1218;
@@ -364,10 +364,10 @@ function initLabFresnel() {
 
     document.getElementById("fresnelZoneOut").textContent = `Q = ${nZone.toFixed(2)} (θ = ${((theta0 * 180) / Math.PI % 360).toFixed(0)}°)`;
     const regimeEl = document.getElementById("fresnelRegimeOut");
-    regimeEl.textContent = isBlindSpot ? "QUAD BLIND SPOT (|H| Doubles to 2×f!)" : "LINEAR AMPLITUDE ZONE (Clean f_b)";
+    regimeEl.textContent = isBlindSpot ? "QUAD BLIND SPOT (|H| Doubles to 2×f!)" : "LINEAR AMPLITUDE ZONE (Clean f)";
     regimeEl.style.color = isBlindSpot ? "var(--alert)" : "var(--text)";
-    document.getElementById("fresnelAmpFreqOut").textContent = isBlindSpot ? `${(bpm * 2).toFixed(0)} brpm (2×f!)` : `${bpm.toFixed(0)} brpm`;
-    document.getElementById("fresnelPhFreqOut").textContent = `${bpm.toFixed(0)} brpm`;
+    document.getElementById("fresnelAmpFreqOut").textContent = isBlindSpot ? `${(bpm * 2).toFixed(0)} cpm (2×f!)` : `${bpm.toFixed(0)} cpm`;
+    document.getElementById("fresnelPhFreqOut").textContent = `${bpm.toFixed(0)} cpm`;
 
     const { ctx, w, h, p } = setupCanvas(canvas, 330);
     ctx.clearRect(0, 0, w, h);
@@ -426,7 +426,7 @@ function initLabFresnel() {
     ctx.arc(cx, subjY, 7, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = p.text;
-    ctx.fillText("Chest", cx + 11, subjY + 4);
+    ctx.fillText("Target", cx + 11, subjY + 4);
 
     // Bottom-left mini Phasor Diagram (I/Q Plane)
     const phCx = splitX * 0.5;
@@ -532,7 +532,7 @@ function initLabFresnel() {
     // Bottom trace: Sanitized Phase
     const yP0 = 236;
     ctx.fillStyle = p.teal;
-    ctx.fillText("CORRESPONDING PHASE ∠H(t) — RECOVERS CLEAN f_b", rx0, 170);
+    ctx.fillText("CORRESPONDING PHASE ∠H(t) — RECOVERS CLEAN f", rx0, 170);
     ctx.strokeStyle = p.grid;
     ctx.beginPath();
     ctx.moveTo(rx0, yP0);
