@@ -388,6 +388,11 @@
           <p class="eq-note"><em>Multi-antenna note:</em> On 2+ antenna NICs sharing one RF oscillator (e.g., Intel 5300), taking the complex <strong>CSI Ratio</strong> $\tilde{H}_{k}^{(1)}(t) / \tilde{H}_{k}^{(2)}(t)$ cancels shared AGC, CFO, and SFO directly by division (<a class="cite" href="https://doi.org/10.1145/3351279" target="_blank" rel="noopener">Zeng et al., 2019</a>).</p>
         </div>
 
+        <div class="note-box caution">
+          <span class="note-title">Sanitization Also Removes Some Physical Motion</span>
+          <p>OLS cannot distinguish hardware drift from true channel phase that is constant or linear across subcarriers. It removes both. Lab 3 therefore uses a frequency-dependent motion response and separately reports the fraction of its noise-free phase-motion norm that survives. Switch to common phase motion to see it disappear under OLS. A lower phase standard deviation alone does not demonstrate signal recovery. L2 normalization similarly discards changes in overall channel magnitude.</p>
+        </div>
+
         <div class="lab-card">
           <div class="lab-header">
             <div class="lab-title-group">
@@ -397,7 +402,7 @@
             <span class="lab-hint">Toggle RF noise terms &amp; correction</span>
           </div>
           <div class="lab-try">
-            <strong>Try this:</strong> Uncheck <strong>Apply L2 + OLS Sanitization</strong> to see raw phase wrapping and AGC steps bury the underlying signal, then re-enable it.
+            <strong>Try this:</strong> Toggle <strong>Apply L2 + OLS Sanitization</strong>, then enable <strong>Common Phase Motion</strong>. Phase variation decreases in both cases, but common motion has $0\%$ retention after OLS. The default response varies across subcarriers and largely survives.
           </div>
           <div class="lab-controls">
             <div class="toggle-chip-row" style="grid-column: 1 / -1;">
@@ -405,16 +410,19 @@
               <label class="lab-toggle"><input id="sanCfo" type="checkbox" checked /> Random CFO</label>
               <label class="lab-toggle"><input id="sanSfo" type="checkbox" checked /> Linear SFO Tilt</label>
               <label class="lab-toggle"><input id="sanApply" type="checkbox" checked /> Apply L2 + OLS Sanitization</label>
+              <label class="lab-toggle"><input id="sanCommonMotion" type="checkbox" /> Common Phase Motion</label>
             </div>
           </div>
           <div class="lab-stage">
             <div class="canvas-box"><canvas id="labSanitize"></canvas></div>
           </div>
           <div class="lab-readouts">
-            <span class="readout-chip">Raw Std: <strong id="sanRawJitterOut">1.82 rad</strong></span>
-            <span class="readout-chip">Active Std: <strong id="sanCleanJitterOut">0.04 rad</strong></span>
-            <span class="readout-chip">Reduction: <strong id="sanSnrGainOut">42.1×</strong></span>
+            <span class="readout-chip">Raw Phase Std: <strong id="sanRawJitterOut">—</strong></span>
+            <span class="readout-chip">Active Phase Std: <strong id="sanCleanJitterOut">—</strong></span>
+            <span class="readout-chip">Std Reduction: <strong id="sanSnrGainOut">—</strong></span>
+            <span class="readout-chip">Model Motion Retained: <strong id="sanMotionOut">—</strong></span>
           </div>
+          <p class="eq-note">Phase standard deviations include motion and noise at one subcarrier. Motion retention is the noise-free phase-motion norm after processing divided by its original norm across all 28 subcarriers; it is not measured SNR or hardware accuracy. With processing bypassed, retention is $100\%$ even though hardware errors remain.</p>
         </div>
       </article>
 
@@ -601,7 +609,7 @@
         <h2>Rate Estimation, Kalman Stabilization &amp; Presence Gating</h2>
 
         <p class="summary-lead">
-          <strong>In short:</strong> Combining a parabolic Goertzel spectrum with the YIN fundamental detector prevents $2\times$ harmonic errors, while a 5-sample median and 1D Kalman tracker smooth out transient noise—and broadband power checks keep empty rooms quiet
+          <strong>In short:</strong> Combining a parabolic Goertzel spectrum with the YIN fundamental detector helps resolve $2\times$ harmonic errors when both estimates have supporting evidence, while a 5-sample median and 1D Kalman tracker smooth out transient noise—and broadband power checks help reject empty-room readings
           (<a class="cite" href="https://doi.org/10.1121/1.1458024" target="_blank" rel="noopener">de Cheveigné &amp; Kawahara, 2002</a>).
         </p>
 
@@ -617,19 +625,24 @@
           </div>
           $$\delta = \operatorname{clip}\!\left(\frac{1}{2}\frac{P[k-1] - P[k+1]}{P[k-1] - 2P[k] + P[k+1]},\; -0.5,\; +0.5\right), \qquad \hat{f}_{\text{FFT}} = f[k] + \delta\,\Delta f_{\text{grid}}$$
           $$d(\tau) = \frac{1}{N - \tau}\sum_{t=0}^{N-\tau-1}\big(x[t] - x[t+\tau]\big)^2, \qquad d'(\tau) = \frac{d(\tau)}{\frac{1}{\tau}\sum_{j=1}^{\tau} d(j)}$$
-          <p class="eq-note">Picking the <strong>earliest local minimum</strong> below $d'_{\text{th}} = \min\big(0.70,\; \max(0.45,\; d'_{\min} + 0.15)\big)$ stops YIN from skipping from $T$ to $2T$ when breath depth fluctuates slightly.</p>
+          <p class="eq-note">Picking the <strong>earliest local minimum</strong> below $d'_{\text{th}} = \min\big(0.70,\; \max(0.45,\; d'_{\min} + 0.15)\big)$ reduces the risk of skipping from $T$ to $2T$. Noise, strong harmonics, and weak fundamentals can still cause period errors.</p>
         </div>
 
         <p>
-          We then blend Goertzel $\hat{r}_{\text{FFT}}$, confidence-gated YIN $\hat{r}_{\text{YIN}}$ ($\text{conf} \ge 0.35$), and median inter-breath peak interval $\hat{r}_{\text{IBI}}$ continuously using Gaussian weights:
+          Before fusion, Lab 5 checks whether half the spectral peak lies anywhere within the $0.13\text{–}0.55\text{ Hz}$ search band. It uses that half-frequency only when YIN confidence is at least $0.60$, YIN agrees within $2.5\text{ brpm}$, and power at the nearest half-frequency grid point is at least $45\%$ of the spectral maximum. This also covers slow breathing at $8\text{–}10\text{ brpm}$. The guard does not halve peaks without that evidence; unresolved harmonic errors remain possible.
+        </p>
+
+        <p>
+          The full pipeline blends the guarded spectral estimate $\hat{r}_{\text{FFT}}$, confidence-gated YIN $\hat{r}_{\text{YIN}}$ ($\text{conf} \ge 0.35$), and median inter-breath peak interval $\hat{r}_{\text{IBI}}$ using Gaussian weights. Lab 5 demonstrates the spectrum and YIN terms only ($w_{\text{IBI}}=0$), with $\sigma=3.5\text{ brpm}$:
         </p>
 
         <div class="eq-card">
           <div class="eq-card-header">
             <span class="eq-card-tag">Eq (6.2) &mdash; Smooth Gaussian-Kernel Sensor Fusion</span>
-            <span>Zero Hard Branch Jumps</span>
+            <span>Blend After Harmonic Guard</span>
           </div>
           $$\hat{r}_{\text{meas}} = \frac{w_{\text{FFT}}\hat{r}_{\text{FFT}} + w_{\text{YIN}}\hat{r}_{\text{YIN}} + w_{\text{IBI}}\hat{r}_{\text{IBI}}}{w_{\text{FFT}} + w_{\text{YIN}} + w_{\text{IBI}}}, \qquad w_m = c_m\,\exp\!\left(-\frac{(\hat{r}_m - \hat{r}_{\text{FFT}})^2}{2\sigma^2}\right)$$
+          <p class="eq-note">Gaussian blending alone cannot resolve a $2{:}1$ disagreement: it can suppress a correct YIN estimate far from the spectral anchor. The guard changes that anchor when supported. Its thresholds and peak selection can still introduce jumps; the later tracker smooths them.</p>
         </div>
 
         <div class="lab-card">
@@ -641,7 +654,7 @@
             <span class="lab-hint">Real JS Goertzel + YIN over 440 samples</span>
           </div>
           <div class="lab-try">
-            <strong>Try this:</strong> Set rate to $13\text{ brpm}$ and push <strong>2nd Harmonic</strong> past $100\%$—the spectrum peaks near $26\text{ brpm}$, yet the red YIN dot locks onto $13\text{ brpm}$ and corrects the estimate.
+            <strong>Try this:</strong> Set rate to $9\text{ brpm}$, <strong>2nd Harmonic</strong> to $120\%$, and noise to $0.25$. The raw spectral peak is near $18\text{ brpm}$, while the guarded spectrum and fused estimate return near $9\text{ brpm}$. Repeat at $13\text{ brpm}$ to compare.
           </div>
           <div class="lab-controls">
             <label class="control-group">
@@ -661,6 +674,7 @@
             <div class="canvas-box"><canvas id="labYin"></canvas></div>
           </div>
           <div class="lab-readouts">
+            <span class="readout-chip">Raw Spectral Peak: <strong id="yinRawPeakOut">—</strong></span>
             <span class="readout-chip">Guarded FFT: <strong id="yinFftOut">15.0 brpm</strong></span>
             <span class="readout-chip">Unbiased YIN: <strong id="yinEstOut">15.0 brpm</strong></span>
             <span class="readout-chip">Fused RR: <strong id="yinFusedOut">15.0 brpm</strong></span>
@@ -761,7 +775,7 @@
 
         <h3>ESP32 HT20 CSI Buffer Layout (<code>256</code> Bytes)</h3>
         <p>
-          Each HT20 packet delivers <code>256</code> bytes (<code>128</code> complex pairs in signed <code>int8</code> <strong><code>[imag, real]</code></strong> order). The second half (HT-LTF) provides $2\times$ higher amplitude and cleaner orthogonality than L-LTF:
+          For the non-STBC HT20 configuration shown here, with both L-LTF and HT-LTF enabled and no secondary channel, the CSI buffer contains <code>256</code> bytes (<code>128</code> complex pairs in signed <code>int8</code> <strong><code>[imag, real]</code></strong> order). Length and layout depend on packet metadata and enabled LTF fields; check <code>len</code> before applying this map. Pair $p$ occupies bytes $2p$ and $2p+1$ (all indices below are zero-based and inclusive).
         </p>
 
         <div class="table-wrap">
@@ -779,16 +793,16 @@
                 <td><code>0..127</code></td>
                 <td><code>0..63</code></td>
                 <td>Legacy L-LTF</td>
-                <td>Pair <code>0</code> is invalid; pairs <code>27..37</code> are exact zero guards.</td>
+                <td>If <code>first_word_invalid</code> is true, discard bytes <code>0..3</code> (pairs <code>0..1</code>). Pair <code>0</code> is DC; pairs <code>27..37</code> are guards.</td>
               </tr>
               <tr>
-                <td><code>128..183</code></td>
+                <td><code>128..185</code></td>
                 <td><code>64..92</code></td>
                 <td>HT-LTF DC + Positive ($0, +1..+28$)</td>
                 <td>Pair <code>64</code> is DC null; pairs <code>65..92</code> hold $+1..+28$ (<code>[imag, real]</code>).</td>
               </tr>
               <tr>
-                <td><code>184..199</code></td>
+                <td><code>186..199</code></td>
                 <td><code>93..99</code></td>
                 <td>HT-LTF Guard Band</td>
                 <td>Exact zero guard subcarriers—excluded cleanly from L2 and OLS.</td>
@@ -802,6 +816,8 @@
             </tbody>
           </table>
         </div>
+
+        <p class="eq-note">The <code>first_word_invalid</code> flag applies to the first four bytes of the returned buffer, even if a different LTF configuration changes which field comes first. See the <a class="cite" href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-guides/wifi-driver/wifi-vendor-features.html#wi-fi-channel-state-information" target="_blank" rel="noopener">official ESP32 CSI layout and validity rules</a>.</p>
 
         <h3>Binary Protocol v2 (<code>277</code> Bytes over UART)</h3>
         <p>

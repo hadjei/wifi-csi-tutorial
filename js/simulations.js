@@ -63,6 +63,33 @@ function unwrapAngles(arr) {
   return out;
 }
 
+// OLS removes every constant/linear phase component, including physical motion.
+export function sanitizePhase(phases, ks) {
+  const unwrapped = unwrapAngles(phases);
+  const meanP = unwrapped.reduce((sum, p) => sum + p, 0) / ks.length;
+  const meanK = ks.reduce((sum, k) => sum + k, 0) / ks.length;
+  const kVar = ks.reduce((sum, k) => sum + (k - meanK) ** 2, 0);
+  const slope = unwrapped.reduce((sum, p, i) => sum + (p - meanP) * (ks[i] - meanK), 0) / kVar;
+  return unwrapped.map((p, i) => p - meanP - slope * (ks[i] - meanK));
+}
+
+export function phaseMotionProfile(ks, commonMotion) {
+  // An illustrative frequency-dependent response, not a fitted hardware model.
+  return ks.map((k) => 0.04 * (commonMotion ? 1 : Math.cos(0.2 * k)));
+}
+
+export function guardHarmonicPeak(peakHz, yinHz, yinConfidence, freqs, powers) {
+  const halfHz = peakHz / 2;
+  // Use the actual search band: slow breaths need the same guard as fast ones.
+  if (halfHz < freqs[0] || halfHz > freqs[freqs.length - 1] || yinConfidence < 0.6) return peakHz;
+  const halfIdx = freqs.reduce((best, f, i) => Math.abs(f - halfHz) < Math.abs(freqs[best] - halfHz) ? i : best, 0);
+  const peakPower = Math.max(...powers);
+  if (peakPower > 0 && powers[halfIdx] >= 0.45 * peakPower && Math.abs(yinHz - halfHz) * 60 < 2.5) {
+    return halfHz;
+  }
+  return peakHz;
+}
+
 const redrawRegistry = [];
 
 /* ==========================================================================
@@ -578,6 +605,7 @@ function initLabSanitize() {
   const cbCfo = document.getElementById("sanCfo");
   const cbSfo = document.getElementById("sanSfo");
   const cbApply = document.getElementById("sanApply");
+  const cbCommon = document.getElementById("sanCommonMotion");
 
   const draw = () => {
     const addAgc = cbAgc.checked;
@@ -590,7 +618,10 @@ function initLabSanitize() {
     const nSub = 28;
     const ks = [];
     for (let i = 0; i < nSub; i++) ks.push(i < 14 ? -28 + i * 2 : 2 + (i - 14) * 2);
-    const kVar = ks.reduce((s, k) => s + k * k, 0);
+    const motionProfile = phaseMotionProfile(ks, cbCommon.checked);
+    const survivingMotion = sanitizePhase(motionProfile, ks);
+    const motionNorm = Math.hypot(...motionProfile);
+    const retainedMotion = Math.hypot(...survivingMotion) / motionNorm;
 
     const rawPhMatrix = [];
     const sanPhMatrix = [];
@@ -611,7 +642,7 @@ function initLabSanitize() {
         const k = ks[c];
         const resp = 0.05 * Math.sin(2 * Math.PI * 0.25 * ts + (c % 2 ? 0 : Math.PI));
         const trueAmp = 1.0 + 0.1 * Math.cos(0.15 * k) + resp;
-        const truePh = 0.06 * Math.sin(0.2 * k) + 0.04 * Math.sin(2 * Math.PI * 0.25 * ts) + 0.025 * gaussNoise(rng);
+        const truePh = 0.06 * Math.sin(0.2 * k) + motionProfile[c] * Math.sin(2 * Math.PI * 0.25 * ts) + 0.025 * gaussNoise(rng);
         const measAmp = agcGain * trueAmp;
         const totalPh = Math.atan2(Math.sin(truePh + cfo + sfoSlope * k), Math.cos(truePh + cfo + sfoSlope * k));
         amps.push(measAmp);
@@ -619,12 +650,7 @@ function initLabSanitize() {
         sumSq += measAmp * measAmp;
       }
 
-      const unwrapped = unwrapAngles(phWrapped);
-      const meanP = unwrapped.reduce((a, b) => a + b, 0) / nSub;
-      let num = 0;
-      for (let c = 0; c < nSub; c++) num += (unwrapped[c] - meanP) * ks[c];
-      const slope = num / kVar;
-      const pSan = unwrapped.map((p, c) => p - (slope * ks[c] + meanP));
+      const pSan = sanitizePhase(phWrapped, ks);
 
       const scaleL2 = Math.sqrt(nSub / sumSq);
       rawPhMatrix.push(phWrapped);
@@ -633,7 +659,7 @@ function initLabSanitize() {
       cleanAmpTrace.push(amps[6] * scaleL2);
     }
 
-    // Jitter std across subcarriers/time
+    // Total phase variation at one subcarrier includes both motion and noise.
     const stdOf = (arr) => {
       const m = arr.reduce((a, b) => a + b, 0) / arr.length;
       return Math.sqrt(arr.reduce((s, v) => s + (v - m) * (v - m), 0) / arr.length);
@@ -646,6 +672,7 @@ function initLabSanitize() {
     document.getElementById("sanRawJitterOut").textContent = `${rawStd.toFixed(3)} rad`;
     document.getElementById("sanCleanJitterOut").textContent = `${(applySan ? sanStd : rawStd).toFixed(3)} rad`;
     document.getElementById("sanSnrGainOut").textContent = applySan ? `${(rawStd / Math.max(0.01, sanStd)).toFixed(1)}× reduction` : "Bypassed";
+    document.getElementById("sanMotionOut").textContent = `${(100 * (applySan ? retainedMotion : 1)).toFixed(1)}%`;
 
     const { ctx, w, h, p } = setupCanvas(canvas, 285);
     ctx.clearRect(0, 0, w, h);
@@ -724,7 +751,7 @@ function initLabSanitize() {
     ctx.fillText("14 s Streaming Window", rx0, h - 12);
   };
 
-  [cbAgc, cbCfo, cbSfo, cbApply].forEach((el) => el.addEventListener("change", draw));
+  [cbAgc, cbCfo, cbSfo, cbApply, cbCommon].forEach((el) => el.addEventListener("change", draw));
   redrawRegistry.push(draw);
   draw();
 }
@@ -1010,15 +1037,12 @@ function initLabYin() {
     const yinConf = Math.max(0, Math.min(1, 1 - cmndf[tauBest]));
     const rrYin = (fs / tauBest) * 60;
 
-    // Sub-harmonic guard
-    if (fFft > 0.34 && fFft * 0.5 >= 0.13 && yinConf >= 0.6) {
-      const fHalf = fFft * 0.5;
-      const hIdx = Math.round((fHalf - 0.13) / 0.005);
-      if (hIdx >= 0 && hIdx < spec.length && spec[hIdx] >= 0.45 * maxP && Math.abs(rrYin - fHalf * 60) < 2.5) {
-        fFft = freqs[hIdx];
-      }
-    }
+    // Resolve supported 2:1 disagreements before anchoring Gaussian fusion.
+    const rawPeakHz = fFft;
+    fFft = guardHarmonicPeak(rawPeakHz, rrYin / 60, yinConf, freqs, spec);
     const rrFft = fFft * 60;
+    const selectedIdx = freqs.reduce((best, f, i) => Math.abs(f - fFft) < Math.abs(freqs[best] - fFft) ? i : best, 0);
+    const selectedPower = spec[selectedIdx];
 
     // Noise floor & SNR + Gaussian fusion
     let nSum = 1e-9, nCnt = 0;
@@ -1028,7 +1052,7 @@ function initLabYin() {
         nCnt++;
       }
     });
-    const rrSnr = Math.max(0, Math.min(1, (Math.sqrt(maxP / (nSum / Math.max(1, nCnt))) - 1.2) / 3.0));
+    const rrSnr = Math.max(0, Math.min(1, (Math.sqrt(selectedPower / (nSum / Math.max(1, nCnt))) - 1.2) / 3.0));
     const yinUsable = yinConf >= 0.35;
     const rrErr = yinUsable ? Math.abs(rrFft - rrYin) : 5.0;
     const agree = Math.max(rrSnr > 0.4 || yinConf > 0.55 ? 0.3 : 0, Math.exp(-0.5 * (rrErr / 3.8) ** 2));
@@ -1037,6 +1061,7 @@ function initLabYin() {
     const wYin = yinUsable ? yinConf * Math.exp(-0.5 * ((rrYin - rrFft) / 3.5) ** 2) : 0;
     const rrFused = (wFft * rrFft + wYin * rrYin) / (wFft + wYin);
 
+    document.getElementById("yinRawPeakOut").textContent = `${(rawPeakHz * 60).toFixed(1)} brpm`;
     document.getElementById("yinFftOut").textContent = `${rrFft.toFixed(1)} brpm`;
     document.getElementById("yinEstOut").textContent = `${rrYin.toFixed(1)} brpm (conf=${yinConf.toFixed(2)})`;
     document.getElementById("yinFusedOut").textContent = `${rrFused.toFixed(1)} brpm`;
@@ -1087,7 +1112,7 @@ function initLabYin() {
     const botBase = 280;
     const botTop = 176;
     ctx.fillStyle = p.teal;
-    ctx.fillText("YIN CMNDF d'(τ) WITH EARLIEST-VALLEY LOCK (NO T→2T SKIP)", padX, 162);
+    ctx.fillText("YIN CMNDF d'(τ) WITH EARLIEST-VALLEY SELECTION", padX, 162);
 
     // Threshold line
     const yTh = botBase - Math.min(1.2, vThresh) / 1.2 * (botBase - botTop);

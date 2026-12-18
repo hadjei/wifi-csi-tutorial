@@ -25,6 +25,10 @@ python -m http.server 8765
 # Open http://localhost:8765
 ```
 
+## Regression checks
+
+With Node.js 20 or newer, run `npm test` (no dependencies to install). The checks cover phase-motion retention and loss under OLS, harmonic correction for slow breathing without halving genuine faster rates, and the documented HT20 byte/pair map. Browser drawing is stubbed for the lab callback checks.
+
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).
