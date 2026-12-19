@@ -1,7 +1,10 @@
 import { initSimulations, redrawAllSimulations } from "./simulations.js";
 
 function initTheme() {
-  const saved = localStorage.getItem("csi-theme");
+  let saved;
+  try {
+    saved = localStorage.getItem("csi-theme");
+  } catch {}
   const initial = saved === "dark" ? "dark" : "light";
   document.documentElement.setAttribute("data-theme", initial);
 
@@ -10,6 +13,7 @@ function initTheme() {
   const moonIcon = document.getElementById("iconMoon");
 
   const syncIcons = (theme) => {
+    btn.textContent = theme === "dark" ? "Light theme" : "Dark theme";
     if (!sunIcon || !moonIcon) return;
     sunIcon.style.display = theme === "dark" ? "block" : "none";
     moonIcon.style.display = theme === "dark" ? "none" : "block";
@@ -18,10 +22,13 @@ function initTheme() {
 
   if (btn) {
     btn.addEventListener("click", () => {
-      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      const cur =
+        document.documentElement.getAttribute("data-theme") || "light";
       const next = cur === "dark" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("csi-theme", next);
+      try {
+        localStorage.setItem("csi-theme", next);
+      } catch {}
       syncIcons(next);
       redrawAllSimulations();
     });
@@ -34,8 +41,12 @@ function initReadingProgress() {
 
   const update = () => {
     const scrollTop = window.scrollY || document.documentElement.scrollTop;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+    const docHeight =
+      document.documentElement.scrollHeight - window.innerHeight;
+    const pct =
+      docHeight > 0
+        ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100))
+        : 0;
     bar.style.width = `${pct.toFixed(1)}%`;
   };
 
@@ -44,7 +55,7 @@ function initReadingProgress() {
 }
 
 function initTocScrollSpy() {
-  const links = Array.from(document.querySelectorAll(".toc-list a"));
+  const links = Array.from(document.querySelectorAll(".contents ol a"));
   if (!links.length) return;
 
   const map = new Map();
@@ -64,7 +75,7 @@ function initTocScrollSpy() {
         }
       }
     },
-    { rootMargin: "-20% 0px -68% 0px", threshold: 0.01 }
+    { rootMargin: "-20% 0px -68% 0px", threshold: 0.01 },
   );
 
   map.forEach((_, section) => observer.observe(section));
@@ -110,3 +121,18 @@ document.addEventListener("DOMContentLoaded", () => {
   initMath();
   initSimulations();
 });
+
+const aliases = {
+  "#ch6-tracking": "#respiration",
+  "#ch4-conditioning": "#ch5-conditioning",
+  "#ch5-estimation": "#ch6-estimation",
+};
+function restoreAnchor() {
+  const target = aliases[location.hash];
+  if (target) {
+    history.replaceState(null, "", target);
+    document.querySelector(target)?.scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", restoreAnchor);
+window.addEventListener("load", restoreAnchor);

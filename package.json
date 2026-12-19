@@ -3,6 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node --check js/main.js && node --check js/simulations.js && node --check js/models.js && node --check js/dsp.js"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

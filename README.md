@@ -1,34 +1,41 @@
-# Wi-Fi CSI & Contactless Vital Signs Tutorial
+# Wi-Fi CSI: From Waves to Sensing
 
-An interactive, mathematically complete guide to **Wi-Fi Channel State Information (CSI)** sensing and contactless respiration/heart-rate monitoring using commodity ESP32 hardware.
+[Published tutorial](https://hadjei.github.io/wifi-csi-tutorial/)
 
-**Live Site:** [https://hadjei.github.io/wifi-csi-tutorial/](https://hadjei.github.io/wifi-csi-tutorial/)  
-**Companion Hardware & Firmware Repo:** [https://github.com/hadjei/WIFI_CSI](https://github.com/hadjei/WIFI_CSI)
+A static learning guide with 14 chapters in five parts and eight deterministic browser labs. Each chapter contains intuition, a worked example, optional technical details, limitations and a checkpoint. Labs include presets, reset controls, ground truth where applicable and CSV exports.
 
-## What Is Inside
+## Develop and verify
 
-1. **OFDM Subcarrier Physics (`H(f_k, t)`)** & interactive multipath simulator vs. scalar RSSI
-2. **Fresnel Zone Geometry & Blind-Spot Frequency Doubling** with interactive complex I/Q phasor visualizer
-3. **Hardware Impairments & Phase Sanitization** (AGC, CFO, SFO, PDD, closed-form OLS unwrapping, and empirical ESP32 `-69 dBm` phase-noise findings)
-4. **Conditioning & Dual-Feature Subcarrier Selection** (Hampel despiking, Butterworth/FIR filtering, broadband SNR × periodicity anchor-aligned MRC)
-5. **Rate Estimation & Fusion** (Parabolic Goertzel/FFT interpolation, Unbiased YIN CMNDF, continuous confidence-weighted blending)
-6. **Temporal Stabilization & Anti-Hallucination Gating** (5-sample rolling median, 1D Kalman tracker, broadband VPR presence gating, motion-before-silence pause logic)
-7. **Dual-ESP32 System Architecture & Binary Protocol v2** (Exact `256`-byte HT20 LLTF/HT-LTF byte layout and CRC-16/CCITT framing)
-8. **Validation Methodology, Honest Limitations & Academic References**
+Requires Node.js 20 or later; no npm dependencies or installation required.
 
-## Local Preview
-
-This is a zero-build static site (HTML5, CSS3, vanilla ES6 modules, KaTeX CDN). To preview locally:
-
-```bash
-python -m http.server 8765
-# Open http://localhost:8765
+```sh
+npm run build
+npm run check
+npm test
+python -m http.server 8877
 ```
 
-## Regression checks
+Open http://localhost:8877/. Rebuild after editing chapter content; reload after code changes. GitHub Pages serves the committed index.html from main at the repository root.
 
-With Node.js 20 or newer, run `npm test` (no dependencies to install). The checks cover phase-motion retention and loss under OLS, harmonic correction for slow breathing without halving genuine faster rates, and the documented HT20 byte/pair map. Browser drawing is stubbed for the lab callback checks.
+- `content/chapters.js`: curriculum, explanations, equations and glossary.
+- `content/resources.json`: hardware tables, illustrative C excerpt and references.
+- `scripts/build.mjs`: deterministic static HTML generator.
+- `js/dsp.js`: phase projection, harmonic guard and YIN variant.
+- `js/models.js`: pure numerical models, including common Fresnel geometry, normalized feature selection and clipped tracking.
+- `js/simulations.js`: control definitions, plotting, readouts and CSV export.
+- `js/main.js`: theme, math rendering, navigation and copy controls.
+- `tests/`: independent numerical checks, regression cases, preset/boundary sweeps and document integrity checks.
 
-## License
+The build check in CI rejects stale generated HTML. Numerical tests use direct Fourier summation, a converged Riccati iteration, analytic aliasing and independently recomputed errors as reference checks.
 
-Licensed under the [Apache License 2.0](LICENSE).
+## Manual browser checks
+
+Check mobile and desktop widths, both themes, formula rendering, all presets and resets, sliders, checkboxes and the scenario selector. Open technical/checkpoint panels, follow chapter links and download a CSV. Confirm no console errors or horizontal page overflow. The synthetic CSV contains the current parameters and plotted data; it is not a recorded CSI dataset.
+
+## Scope
+
+The browser labs are educational models, not end-to-end firmware emulators or evidence of medical accuracy. They document single-link ambiguity, calibration information loss, sampling gaps, conditional harmonic correction and tracker latency. The companion [WIFI_CSI firmware](https://github.com/hadjei/WIFI_CSI/tree/0081bd1c6f2f1fe3c74578dae6fa46a4c645f95b) has different harmonic-guard and interval-estimator behavior. Updating this site does not modify or flash that firmware.
+
+KaTeX and fonts load from public CDNs; prose, navigation and numerical models remain local static assets. If KaTeX is unavailable, equations remain readable as TeX source. Font loading falls back to system fonts.
+
+License: Apache-2.0; see LICENSE.
